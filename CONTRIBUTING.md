@@ -18,7 +18,7 @@ This is the check for each change. It builds the Mac app and runs the checks ins
 
 Before you ask for a review, run `python3 ci.py --pr` once. It also builds the app for iPhone and iPad. If you changed `Sources/Server`, it runs the app's client against a real server in Docker too. That needs a [backend](https://github.com/Waddleby/backend) checkout in `../backend`, or its path in `WADDLEBY_BACKEND_DIR`. Without one, `ci.py` prints `skip`.
 
-GitHub runs everything else for each pull request: optimized builds, the checks that open windows, and a few iPhone screens in a simulator, at normal and at the largest text size (`python3 ci.py --layouts`). On your Mac that is `python3 ci.py --release`. It takes the focus, so don't type while it runs, and don't start it over SSH. Before a release we run it with the real server as well.
+GitHub runs everything else for each pull request: optimized builds, the checks that open windows, and a few iPhone screens in a simulator, at normal and at the largest text size (`python3 ci.py --layouts`). On your Mac that is `python3 ci.py --release`. It takes the focus, so don't type while it runs, and don't start it over SSH. Before a release we run it with the real server as well. If GitHub says that a job was not acquired by a runner, it had no free Mac. Nothing is wrong with the change, so start that job again.
 
 Each step prints one line, and for a failure the reason and the log. The first run takes a few minutes. Later runs build only what changed, and `same` means that a step passed before with the same files and tools. All checkouts share the builds in `~/Library/Caches/waddleby-ci`, so a second run waits for the first. You can delete that folder. `python3 ci.py --clean` starts from nothing.
 
