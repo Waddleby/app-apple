@@ -102,7 +102,8 @@ struct ServerChatCheck {
         let rules = #"[["slack:C0EXAMPLE",null],["mail:18c0ffee",null],["calendar:1@club.example",null],["ada@club.example","ada@club.example"],["club/garden#12","club/garden#12"],["Heating-2","Heating-2"]]"#
         for rule in try JSONDecoder().decode([[String?]].self, from: Data(rules.utf8)) {
             let json = #"{"id":"1","label":"\#(rule[0]!)","choice":"","messageId":""}"#
-            precondition(try JSONDecoder().decode(NotificationRule.self, from: Data(json.utf8)).name == rule[1])
+            let name = try JSONDecoder().decode(NotificationRule.self, from: Data(json.utf8)).name
+            precondition(name == rule[1], rule[0]!)
         }
     }
 
