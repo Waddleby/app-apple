@@ -63,7 +63,8 @@ jobs:
       - name: Check a few screens on an iPhone
         run: python3 ci.py --layouts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        # Also after a success, so a reviewer can look at the screens.
+        if: always()
         with:
           name: layouts
           path: ~/Library/Caches/waddleby-ci/logs

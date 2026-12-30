@@ -207,12 +207,14 @@ class Run:
             try:
                 self.call(out, *simctl, "bootstatus", phone, "-b")
                 self.call(out, *simctl, "install", phone, app)
-                self.call(out, *simctl, "launch", "--console", phone, "app.waddleby", "-AppleLanguages", "(en)", "-AppleLocale", "en_US")
+                for size in ("large", "accessibility-extra-extra-extra-large"):
+                    self.call(out, *simctl, "ui", phone, "content_size", size)
+                    self.call(out, *simctl, "launch", "--console", phone, "app.waddleby", "-AppleLanguages", "(en)", "-AppleLocale", "en_US")
+                saved = output(*simctl, "get_app_container", phone, "app.waddleby", "data")
+                if saved:
+                    shutil.copytree(Path(saved) / "Documents", pictures, dirs_exist_ok=True)
                 # simctl also ends well if the app crashes.
-                if Path(out.name).read_text(errors="replace").count("PASS ") != 3:
-                    saved = output(*simctl, "get_app_container", phone, "app.waddleby", "data")
-                    if saved:
-                        shutil.copytree(Path(saved) / "Documents", pictures, dirs_exist_ok=True)
+                if Path(out.name).read_text(errors="replace").count("PASS ") != 6:
                     raise Failed(f"A screen isn't right. Pictures: {pictures}")
             finally:
                 subprocess.run([*simctl, "delete", phone], capture_output=True)

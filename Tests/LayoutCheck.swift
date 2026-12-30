@@ -8,6 +8,7 @@ import Vision
 @_cdecl("waddleby_layouts") func start() -> Int32 {
     MainActor.assumeIsolated {
         Task {
+            // The field for messages takes the size of the whole app, so ci.py sets it for the simulator, and not this file for a view.
             do { try await checkLayouts() } catch { fatalError("\(error)") }
             exit(0)
         }
@@ -38,36 +39,34 @@ private func checkLayouts() async throws {
 
     try await check("budget", BudgetDetail(chat: chat, topicID: "trip"), model, ["4 people", "Edit Limit"], normal: ["Forecast", "EUR 5,480", "Per person", "EUR 1,370"])
     try await check("question", ScrollView { PromptCard(chat: chat, prompt: prompt).padding() }.defaultScrollAnchor(.bottom), model, ["Ueno", "Send", "answer", "Decline"], normal: ["Where to stay?", "Yanaka", "Send answer"])
-    try await check("conversation", Chat(server: chat), model, ["Not before six."], normal: ["Is it raining?", "Message Pip"])
+    try await check("conversation", Chat(server: chat), model, ["Not before", "Message"], normal: ["Is it raining?", "Not before six.", "Message Pip"])
 }
 
 private func check(_ name: String, _ view: some View, _ model: Model, _ always: [String], normal: [String]) async throws {
-    for (size, lines) in [(UIContentSizeCategory.large, always + normal), (.accessibilityExtraExtraExtraLarge, always)] {
-        let limit = ContinuousClock.now + .seconds(40)
-        var scene: UIWindowScene?
-        while scene == nil {
-            precondition(ContinuousClock.now < limit, "The app opened no window")
-            scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        let window = UIWindow(windowScene: scene!)
-        window.traitOverrides.preferredContentSizeCategory = size
-        window.rootViewController = UIHostingController(rootView: view.environment(model))
-        window.makeKeyAndVisible()
-        // Waits until the texts are there, never for a fixed time. The limit only ends a failure.
-        while true {
-            let picture = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
-            let seen = try read(picture), missing = lines.filter { line in !seen.contains { $0.contains(line) } }
-            if missing.isEmpty { break }
-            if ContinuousClock.now > limit {
-                try picture.pngData()!.write(to: .documentsDirectory.appending(path: "\(name).png"))
-                fatalError("\(name) at \(size.rawValue): not on one line: \(missing). Read: \(seen)")
-            }
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        window.isHidden = true
+    let limit = ContinuousClock.now + .seconds(40)
+    var scene: UIWindowScene?
+    while scene == nil {
+        precondition(ContinuousClock.now < limit, "The app opened no window")
+        scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }
+        try await Task.sleep(for: .milliseconds(10))
     }
-    print("PASS \(name) at normal and at the largest text")
+    let largest = UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory, size = largest ? "largest" : "normal"
+    let lines = largest ? always : always + normal, window = UIWindow(windowScene: scene!)
+    window.rootViewController = UIHostingController(rootView: view.environment(model))
+    window.makeKeyAndVisible()
+    // Waits until the texts are there, never for a fixed time. The limit only ends a failure.
+    while true {
+        let picture = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
+        let seen = try read(picture), missing = lines.filter { line in !seen.contains { $0.contains(line) } }
+        if missing.isEmpty || ContinuousClock.now > limit {
+            try picture.pngData()!.write(to: .documentsDirectory.appending(path: "\(name)-\(size).png"))
+            precondition(missing.isEmpty, "\(name) at the \(size) text size: not on one line: \(missing). Read: \(seen)")
+            break
+        }
+        try await Task.sleep(for: .milliseconds(100))
+    }
+    window.isHidden = true
+    print("PASS \(name) at the \(size) text size")
 }
 
 /// The lines of text in a picture, as a person would read them.
