@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>SRResearchDataGeneration</key><false/>
+    <key>UIBackgroundModes</key>
+    <array><string>audio</string><string>voip</string></array>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Show upcoming events on this device and identify busy times. Event details stay local unless you share them.</string>
+    <key>NSRemindersFullAccessUsageDescription</key>
+    <string>Show nearby and upcoming reminders and let you copy individual tasks between Waddleby and Reminders.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Check distances to arrival reminders and upcoming meetings while Waddleby is open. Coordinates stay on this device.</string>
+    <key>NSLocationUsageDescription</key>
+    <string>Check distances to nearby reminders and upcoming meetings locally while Waddleby is open.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Transcribe audio from the meeting app you choose on this Mac.</string>
+    <key>NSAccessibilityUsageDescription</key>
+    <string>Check Slack’s Huddle controls on this Mac to offer meeting notes. Choose Slack only. This check reads no messages and records no audio.</string>
+    <key>CFBundleURLTypes</key>
+    <array><dict>
+        <key>CFBundleURLName</key><string>app.waddleby.meet</string>
+        <key>CFBundleURLSchemes</key><array><string>waddleby</string></array>
+    </dict></array>
+</dict></plist>

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private security report
+    url: https://github.com/Waddleby/app-apple/security/advisories/new
+    about: Please report security issues privately.
+  - name: Problem with the server
+    url: https://github.com/Waddleby/backend/issues/new/choose
+    about: Installation, connected accounts and what Pip answers belong to the backend.
+  - name: Setup and troubleshooting
+    url: https://waddleby.app/docs/help/
+    about: Check installation and connection guidance before filing a report.

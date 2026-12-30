@@ -1,0 +1,19 @@
+name: Feature request
+description: Explain what you would like to do in the app.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to accomplish?
+      description: Describe it with fictional data. Say which device you use.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: How do you handle it today?
+  - type: textarea
+    id: success
+    attributes:
+      label: How would you know it worked?
+      description: Give one concrete example.

@@ -1,0 +1,41 @@
+name: Waddleby Apple clients
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces the run of the older one. Runs on main always finish.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  apple:
+    # A runner of GitHub, new for every job. Pull requests from forks run here, so never use a self-hosted one.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27.3
+        run: |
+          for app in /Applications/Xcode_27.3*.app /Applications/Xcode.app; do
+            [[ -d "$app" ]] || continue
+            export DEVELOPER_DIR="$app/Contents/Developer"
+            if xcodebuild -version | grep -Fxq 'Xcode 27.3'; then
+              echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          echo "::error::Xcode 27.3 is required on the Apple runner"
+          exit 1
+      # Everything, also what opens windows, because nobody works on this Mac. It has no Docker for the real backend.
+      - name: Build for Mac, iPhone and iPad, and check
+        run: python3 ci.py --release --no-server

@@ -1,0 +1,25 @@
+// Who signs the app. These values belong to the Waddleby project.
+//
+// To build with your own Apple team, leave this file alone and create Signing.local.xcconfig next to it.
+// Git ignores that file, and its values replace the ones below.
+//
+//     DEVELOPMENT_TEAM = YOURTEAMID
+//     PRODUCT_BUNDLE_IDENTIFIER = com.example.waddleby
+//
+// A free Apple account can't use push notifications. Leave them out with
+//
+//     CODE_SIGN_ENTITLEMENTS =
+//
+// Without any account you can still run the Mac app. Then the whole file is
+//
+//     DEVELOPMENT_TEAM =
+//     PRODUCT_BUNDLE_IDENTIFIER = com.example.waddleby
+//     CODE_SIGN_ENTITLEMENTS =
+//     CODE_SIGN_IDENTITY[sdk=macosx*] = -
+
+DEVELOPMENT_TEAM = 8QY5539JXS
+PRODUCT_BUNDLE_IDENTIFIER = app.waddleby
+CODE_SIGN_ENTITLEMENTS = Waddleby.entitlements
+CODE_SIGN_IDENTITY[sdk=macosx*] = Apple Development
+
+#include? "Signing.local.xcconfig"

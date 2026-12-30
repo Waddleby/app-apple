@@ -1,0 +1,52 @@
+name: Bug report
+description: Describe a problem in the iPhone, iPad or Mac app using fictional data.
+body:
+  - type: markdown
+    attributes:
+      value: Do not share secrets, real chats, server addresses or logs. Report security issues privately.
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: The commit you built the app from.
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      multiple: true
+      options:
+        - iPhone
+        - iPad
+        - Mac
+        - Simulator
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and server version
+      placeholder: iOS 27.2, server v0.1.0-beta.15
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use made-up examples. Say if it also happens with Tests/ReviewServer.py.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened instead?
+      description: A picture helps. Cover names, messages and addresses first.
+    validations:
+      required: true

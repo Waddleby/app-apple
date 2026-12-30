@@ -1,0 +1,31 @@
+.cache/
+Packages/CallAudio/WebRTC.xcframework/
+.build/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcarchive
+*.ipa
+*.dSYM/
+*.xcresult
+__pycache__/
+.DS_Store
+.env
+private/
+
+.env.*
+*.key
+*.p8
+*.p12
+*.pem
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+
+# Your own team and bundle identifier. See Signing.xcconfig.
+Signing.local.xcconfig
+
+# Captures for a design review stay out of the repository.
+/design/native/

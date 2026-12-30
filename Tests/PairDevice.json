@@ -1,0 +1,7 @@
+{
+  "release": "v0.1.0-beta.15",
+  "request": {
+    "type": "object", "additionalProperties": false, "required": ["code", "platform"],
+    "properties": {"code": {"type": "string", "pattern": "^[A-Z2-7]{26}$"}, "platform": {"enum": ["Mac", "iPhone", "iPad"]}}
+  }
+}
