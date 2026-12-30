@@ -39,6 +39,7 @@ private func checkLayouts() async throws {
 
     try await check("budget", BudgetDetail(chat: chat, topicID: "trip"), model, ["4 people", "Edit Limit"], normal: ["Forecast", "EUR 5,480", "Per person", "EUR 1,370"])
     try await check("question", ScrollView { PromptCard(chat: chat, prompt: prompt).padding() }.defaultScrollAnchor(.bottom), model, ["Ueno", "Send", "answer", "Decline"], normal: ["Where to stay?", "Yanaka", "Send answer"])
+    // At the largest size the field for messages has room only for “Message…”.
     try await check("conversation", Chat(server: chat), model, ["Not before", "Message"], normal: ["Is it raining?", "Not before six.", "Message Pip"])
 }
 

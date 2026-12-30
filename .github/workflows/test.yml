@@ -42,6 +42,8 @@ jobs:
 
   iphone:
     # Next to the job above, so nobody waits longer. It also builds the simulator app, which that job leaves out.
+    # Not in the merge queue: it isn't required there, and could take the only free Mac from the job that is.
+    if: github.event_name != 'merge_group'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:

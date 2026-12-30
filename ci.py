@@ -201,6 +201,11 @@ class Run:
                       "-Xlinker", "-filelist", "-Xlinker", objects / "Waddleby.LinkFileList", "-Xlinker", "-e", "-Xlinker", "_waddleby_layouts", "-Xlinker", "-rpath", "-Xlinker", "@executable_path/Frameworks",
                       "-o", app / "Waddleby")
             self.call(out, "codesign", "--force", "--sign", "-", app)
+            # Only one run at a time gets here, so a simulator with this name is left from one that was killed.
+            for devices in json.loads(output(*simctl, "list", "devices", "-j") or '{"devices":{}}')["devices"].values():
+                for old in devices:
+                    if old["name"] == "Waddleby layouts":
+                        self.call(out, *simctl, "delete", old["udid"])
             phone = output(*simctl, "create", "Waddleby layouts", "iPhone 17e")
             if not phone:
                 raise Failed("no simulator for an iPhone 17e")
@@ -214,7 +219,8 @@ class Run:
                 if saved:
                     shutil.copytree(Path(saved) / "Documents", pictures, dirs_exist_ok=True)
                 # simctl also ends well if the app crashes.
-                if Path(out.name).read_text(errors="replace").count("PASS ") != 6:
+                passed = {l for l in Path(out.name).read_text(errors="replace").splitlines() if l.startswith("PASS ")}
+                if len(passed) != 6 or sum("largest" in l for l in passed) != 3:
                     raise Failed(f"A screen isn't right. Pictures: {pictures}")
             finally:
                 subprocess.run([*simctl, "delete", phone], capture_output=True)
@@ -284,7 +290,7 @@ def main():
     copy_inputs()
     run = Run(lock, [xcode, output("sw_vers", "-buildVersion"), framework()], options.release, options.release and not options.no_server)
     if options.release:
-        print("This opens windows and takes the focus.", flush=True)
+        print("This opens windows and takes the focus." + ("" if options.no_layouts else " It also creates an iPhone simulator, starts it and deletes it again."), flush=True)
     if not options.layouts:
         run.step("Mac app and its checks", run.mac, [*APP, "Tests"])
         run.step("Pairing contract", run.pairing, ["Tests/PairDevice.json"])
