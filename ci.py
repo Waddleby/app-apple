@@ -5,6 +5,8 @@ python3 ci.py            after a change: the Mac app and its checks, without a w
 python3 ci.py --pr       once before review: also the iPhone and iPad app, and a real backend if the client changed
 python3 ci.py --release  everything, with optimized builds. Opens windows and takes the focus
 
+--layouts    only the iPhone app in a simulator: a few screens at normal and at the largest text. Part of --release
+--no-layouts leave that out
 --clean      forget earlier builds and results
 --no-server  leave out the real backend
 
@@ -185,6 +187,36 @@ class Run:
             if failed:
                 raise Failed("Failed checks: " + ", ".join(failed))
 
+    def layouts(self, out):
+        """A few screens of the iPhone app in a simulator of their own, linked like the checks of the Mac app."""
+        products = self.build(out, "iphonesimulator", "ENABLE_TESTABILITY=YES")
+        objects = products / f"data/Build/Intermediates.noindex/Waddleby.build/{self.configuration}-iphonesimulator/Waddleby.build/Objects-normal/arm64"
+        simctl, pictures = ("xcrun", "simctl"), LOGS / "layouts"
+        shutil.rmtree(pictures, ignore_errors=True)
+        with tempfile.TemporaryDirectory(prefix="waddleby-check-") as work:
+            app = Path(work) / "Waddleby.app"
+            self.call(out, "cp", "-Rc", products / "Waddleby.app", app)
+            self.call(out, "xcrun", "--sdk", "iphonesimulator", "swiftc", "-swift-version", "6", "-default-isolation", "MainActor", "-parse-as-library", "-module-name", "LayoutCheck",
+                      "-target", "arm64-apple-ios27.1-simulator", "-I", objects, "-F", products, SOURCE / "Tests/LayoutCheck.swift",
+                      "-Xlinker", "-filelist", "-Xlinker", objects / "Waddleby.LinkFileList", "-Xlinker", "-e", "-Xlinker", "_waddleby_layouts", "-Xlinker", "-rpath", "-Xlinker", "@executable_path/Frameworks",
+                      "-o", app / "Waddleby")
+            self.call(out, "codesign", "--force", "--sign", "-", app)
+            phone = output(*simctl, "create", "Waddleby layouts", "iPhone 17e")
+            if not phone:
+                raise Failed("no simulator for an iPhone 17e")
+            try:
+                self.call(out, *simctl, "bootstatus", phone, "-b")
+                self.call(out, *simctl, "install", phone, app)
+                self.call(out, *simctl, "launch", "--console", phone, "app.waddleby", "-AppleLanguages", "(en)", "-AppleLocale", "en_US")
+                # simctl also ends well if the app crashes.
+                if Path(out.name).read_text(errors="replace").count("PASS ") != 3:
+                    saved = output(*simctl, "get_app_container", phone, "app.waddleby", "data")
+                    if saved:
+                        shutil.copytree(Path(saved) / "Documents", pictures, dirs_exist_ok=True)
+                    raise Failed(f"A screen isn't right. Pictures: {pictures}")
+            finally:
+                subprocess.run([*simctl, "delete", phone], capture_output=True)
+
     def pairing(self, out):
         """Tests/ChatStub.py pairs by a copy of the contract. It has to be the one of that server release."""
         ours = json.loads((SOURCE / "Tests/PairDevice.json").read_text())
@@ -232,7 +264,7 @@ def flat_app(folder):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for option in ("--pr", "--release", "--clean", "--no-server"):
+    for option in ("--pr", "--release", "--layouts", "--no-layouts", "--clean", "--no-server"):
         parser.add_argument(option, action="store_true")
     options, start = parser.parse_args(), time.time()
     os.nice(19)  # Also for everything this starts.
@@ -251,9 +283,10 @@ def main():
     run = Run(lock, [xcode, output("sw_vers", "-buildVersion"), framework()], options.release, options.release and not options.no_server)
     if options.release:
         print("This opens windows and takes the focus.", flush=True)
-    run.step("Mac app and its checks", run.mac, [*APP, "Tests"])
-    run.step("Pairing contract", run.pairing, ["Tests/PairDevice.json"])
-    if options.pr or options.release:
+    if not options.layouts:
+        run.step("Mac app and its checks", run.mac, [*APP, "Tests"])
+        run.step("Pairing contract", run.pairing, ["Tests/PairDevice.json"])
+    if (options.pr or options.release) and not options.layouts:
         # For devices, because that ships and has code that the simulator leaves out.
         run.step("iPhone and iPad app", lambda out: run.build(out, "iphoneos", "CODE_SIGNING_ALLOWED=NO"), APP)
         if options.no_server or not options.release and not client_changed():
@@ -262,8 +295,8 @@ def main():
         else:
             commit = git("rev-parse", "HEAD", at=BACKEND)
             run.step("Real backend", lambda out: run.backend(out, commit), CLIENT, commit)
-    if options.release:
-        run.step("iPhone and iPad simulator app", lambda out: run.build(out, "iphonesimulator"), APP)
+    if options.layouts or options.release and not options.no_layouts:
+        run.step("iPhone layouts", run.layouts, [*APP, "Tests/LayoutCheck.swift"])
     result = "FAILED: " + ", ".join(run.failed) if run.failed else "PASSED"
     print(result + (", skipped: " + ", ".join(run.skipped) if run.skipped else "") + f" in {time.time() - start:.0f} s")
     sys.exit(bool(run.failed))
