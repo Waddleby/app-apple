@@ -196,6 +196,8 @@ struct General: View {
 
 struct Alerts: View {
     @Environment(Model.self) private var model
+    @Environment(\.scenePhase) private var phase
+    @State private var focusAlertsOff = false
     var body: some View {
         @Bindable var model = model
         SettingsForm {
@@ -204,6 +206,7 @@ struct Alerts: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .disabled(model.readOnly)
                 ApprovalStatus()
+                if model.showAlerts && focusAlertsOff { FocusAlerts() }
             } header: {
                 #if os(macOS)
                 Text("Alerts")
@@ -248,6 +251,8 @@ struct Alerts: View {
                 UpdatePreferences(chat: chat).disabled(model.readOnly)
             }
         }.navigationTitle("Notifications").inlineTitle()
+        // Again after a visit to the system's settings.
+        .task(id: phase) { focusAlertsOff = await FocusAlerts.areOff() }
     }
 }
 struct Privacy: View {

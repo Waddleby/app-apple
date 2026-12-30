@@ -29,7 +29,7 @@ Add a check only if its failure means real harm that nothing else catches. [AGEN
 The app works without them. To use them with your own build:
 
 1. You need a paid Apple Developer account and your own bundle identifier in `Signing.local.xcconfig`. See the [README](README.md#build-and-run).
-2. In your Apple account, turn on Push Notifications for that identifier and create a key for the Apple Push Notification service.
+2. In your Apple account, turn on Push Notifications and Time Sensitive Notifications for that identifier and create a key for the Apple Push Notification service.
 3. Give the key to your server. The backend explains it in [deploy/connectors.md](https://github.com/Waddleby/backend/blob/main/deploy/connectors.md). The topic is your bundle identifier. A build from Xcode uses Apple's sandbox.
 
 ## WebRTC

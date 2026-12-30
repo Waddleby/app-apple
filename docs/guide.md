@@ -202,6 +202,8 @@ A notification only says where to look. A tap refreshes the account and opens th
 
 Push is optional, and without it you can still review requests in the chat. See [how to set it up](../CONTRIBUTING.md#push-notifications), then turn on **Notify when I’m needed** in Settings.
 
+Urgent alerts, such as smoke, water or a break-in, can get through a Focus like Sleep if the server marks them as time-sensitive. They stay silent while the iPhone is muted. If you turn them off in the system, the Notifications settings of the app say so.
+
 ## For You
 
 Open **Today’s plan** to look at a task. Use ••• to change its priority. **Snooze** puts an item off for one or three hours, until tomorrow at 9 AM or for a week, in the device’s local time. Open **For You → Snoozed → Bring back** to restore it sooner on either device. Snoozing keeps the item in its project and its deadlines as they are. It never renews or grants an approval.
