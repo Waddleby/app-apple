@@ -41,10 +41,6 @@ struct ReplyOutcomes: View {
             ResearchFeedback(chat: chat, result: result, showTitle: (row.scheduleLinks?.count ?? 0) > 1)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
         }
-        ForEach(workspace?.notifications?.filter { $0.messageId == row.id } ?? []) { rule in
-            NotificationFeedback(chat: chat, rule: rule)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
-        }
         ForEach(workspace?.watches?.filter { $0.messageId == row.id } ?? []) { WatchButton(chat: chat, item: $0) }
         ForEach(links.schedules) { link in
             if link.id != report?.id, !delivered.contains(link.id), !work.contains(where: { $0.id == link.id }),

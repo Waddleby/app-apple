@@ -1,13 +1,14 @@
 import SwiftUI
 
 enum TimelineSheet: Identifiable {
-    case trace(ServerMessage), sources(ServerMessage), memoryReceipt(ServerMessage), newMemory(MemoryDraft)
+    case trace(ServerMessage), sources(ServerMessage), memoryReceipt(ServerMessage), updates(ServerMessage), newMemory(MemoryDraft)
 
     var id: String {
         switch self {
         case .trace(let row): "trace/" + row.id
         case .sources(let row): "sources/" + row.id
         case .memoryReceipt(let row): "receipt/" + row.id
+        case .updates(let row): "updates/" + row.id
         case .newMemory(let draft): "memory/" + draft.id
         }
     }
@@ -139,6 +140,7 @@ struct ServerTimeline: View {
             case .trace(let row): MessageTraceSheet(chat: chat, message: row)
             case .sources(let row): ReplySources(chat: chat, message: row)
             case .memoryReceipt(let row): MemoryReceiptSheet(chat: chat, reply: row)
+            case .updates(let row): UpdateDetails(chat: chat, message: row)
             case .newMemory(let draft): MemoryEditor(chat: chat, draft: draft)
             }
         }

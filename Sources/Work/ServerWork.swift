@@ -481,8 +481,6 @@ struct BriefActions: View {
                     .accessibilityValue(item.closed ? "Closed task" : "Open task")
                 } else if let prompt = chat.openPrompts.first(where: { $0.id == link.id }) {
                     decisionLink(prompt)
-                } else if let rule = chat.workspace?.notifications?.first(where: { $0.id == link.id && $0.messageId.isEmpty }) {
-                    NotificationFeedback(chat: chat, rule: rule)
                 }
             }
         }

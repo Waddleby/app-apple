@@ -123,3 +123,19 @@ enum DocumentBlock {
         return columns.isEmpty ? nil : columns
     }
 }
+
+extension String {
+    /// Where its links lead, each once. It reads the same pieces as `DocumentBody`, so no link on screen is missing. A short version shows
+    /// the text as one piece.
+    var linkedPages: [URL] {
+        let pieces = DocumentBlock.parse(self).flatMap { block -> [String] in
+            switch block {
+            case .lines(let lines): lines
+            case .table(_, let rows): rows.flatMap(\.self)
+            case .code: []
+            }
+        }
+        return (pieces + [self]).compactMap(\.inlineMarkdown).flatMap { $0.runs.compactMap(\.link) }
+            .reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+    }
+}

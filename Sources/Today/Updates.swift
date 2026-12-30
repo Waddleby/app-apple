@@ -221,14 +221,15 @@ struct InboxUpdate: View {
             Group {
                 let content = item.kind == "meeting" ? item.body.components(separatedBy: "\n\nJoin · ").first ?? item.body : item.body
                 let expandable = content.count > 130 || content.components(separatedBy: "\n").count > 3
-                if expanded || !expandable {
-                    DocumentBody(source: content, inChat: true)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text((try? AttributedString(markdown: content, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(content))
-                        .lineLimit(3).textSelection(.enabled)
-                        .environment(\.openURL, OpenURLAction { _ in .discarded })
+                Group {
+                    if expanded || !expandable {
+                        DocumentBody(source: content, inChat: true, links: .open)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(content.inlineMarkdown ?? AttributedString(content)).lineLimit(3).textSelection(.enabled)
+                    }
                 }
+                .contextMenu { LinkedPages(text: content) }
                 if expandable {
                     Button(expanded ? "Show less" : "Show more") { expanded.toggle() }
                         .buttonStyle(.textRow)

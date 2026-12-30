@@ -12,6 +12,7 @@ struct ServerChatCheck {
         try await checkSignIn(address)
         try checkContract()
         try checkNothingHidden()
+        try checkUpdates()
         try checkSpokenRequests()
         let account = ChatAccount(id: UUID(), origin: try ChatAPI(address: address, token: token).origin, token: token, chatId: "main")
         defer { forgetSettings(of: account) }
@@ -83,8 +84,27 @@ struct ServerChatCheck {
         // What a newer server adds is left out, and the rest stays.
         let card = try JSONDecoder().decode(Widget.self, from: Data(#"{"key":"news","title":"News","summary":"1 article","blocks":[{"type":"list","items":[{"title":"Ferry"}]},{"type":"gauge","value":3}]}"#.utf8))
         precondition(card.valid && card.blocks.count == 1 && card.incomplete)
+        // Its length never makes a question unanswerable, whatever the contract says.
+        let long = try prompts(#"{"id":"q","version":1,"kind":"question","state":"pending","topicId":"main","messageId":"asks","title":"Which of these?","question":{"mode":"multiple","options":[{"id":"1","label":"\#(String(repeating: "Garden club ", count: 30))"},{"id":"2","label":"None of these"}]}}"#)
+        precondition(long.first?.isQuestion == true, "A question with a long answer can’t be answered")
         let answer = try JSONDecoder().decode(ChatAPI.LiveAnswer.self, from: Data(#"{"sdp":"v=0","managed":true}"#.utf8))
         precondition(answer.managed == true, "The server and the app would both send what is said")
+    }
+
+    /// Texts from mails and chats reach the owner in updates. A link opens web pages only, and nobody reads an internal ID.
+    private static func checkUpdates() throws {
+        let text = "[Open in Slack](https://club.example/a) [Pay](javascript:pay) [Call](tel:123) [Sign in](https://bank.example@club.example)"
+        precondition(text.linkedPages.map(\.absoluteString) == ["https://club.example/a"])
+        // Each line is drawn by itself, so nothing in another line may keep a link from the menu.
+        precondition("One ` here\n[Plan](https://club.example/b)\nand ` there".linkedPages.map(\.absoluteString) == ["https://club.example/b"])
+        precondition(#"[Plan](https:\/\/club.example/b)"#.linkedPages.map(\.absoluteString) == ["https://club.example/b"], "An address can be escaped")
+        precondition("[https://bank.example](https://club.example/c)".linkedPages.isEmpty, "Its name is the address of another site")
+        let rules = #"[["slack:C0EXAMPLE",null],["mail:18c0ffee",null],["calendar:1@club.example",null],["ada@club.example","ada@club.example"],["club/garden#12","club/garden#12"],["Heating-2","Heating-2"]]"#
+        for rule in try JSONDecoder().decode([[String?]].self, from: Data(rules.utf8)) {
+            let json = #"{"id":"1","label":"\#(rule[0]!)","choice":"","messageId":""}"#
+            let name = try JSONDecoder().decode(NotificationRule.self, from: Data(json.utf8)).name
+            precondition(name == rule[1], rule[0]!)
+        }
     }
 
     /// The conversation folds receipts and calls. A question, an approval, a failure and an answer never fold away.

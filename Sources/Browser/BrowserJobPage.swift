@@ -77,7 +77,7 @@ struct BrowserJobPage: View {
                 if !work.going, let link = work.page { Link("View the Page", destination: link) }
             }
             if let report {
-                let text = DocumentBody(source: report.body, inChat: true, links: true).fixedSize(horizontal: false, vertical: true)
+                let text = DocumentBody(source: report.body, inChat: true, links: .overApp).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 // The conversation next to this shows the same.
                 if chat.showsResult(of: work.id) { DisclosureGroup("Result") { text.padding(.top, 6) } } else { text }
