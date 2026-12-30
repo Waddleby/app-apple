@@ -48,10 +48,9 @@ struct NotificationRule: Decodable, Identifiable {
     let preference: Bool?
     let id, label, choice, messageId: String
 
-    /// A sender or the title of a watch. Without either the server sends the ID of a channel or a notice, which says nothing to anyone.
-    var name: String? {
-        label.contains { $0.isWhitespace || $0 == "@" } || label.allSatisfy(\.isLetter) ? label.nonBlank : nil
-    }
+    /// A sender, the title of a watch, a device or an issue. Without one the server sends its own ID of a channel, a mail or a notice,
+    /// such as "slack:C0EXAMPLE", which says nothing to anyone.
+    var name: String? { label.wholeMatch(of: /[a-z0-9_]+:[^\s\/@]+/) == nil ? label.nonBlank : nil }
 }
 
 struct DeliveryRule: Decodable, Identifiable {

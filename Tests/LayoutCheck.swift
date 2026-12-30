@@ -49,13 +49,13 @@ private func checkLayouts() async throws {
     // At the largest size the field for messages has room only for “Message…”.
     let brief = ScrollView { BriefMessage(chat: club, messageID: "1", brief: club.messages[0].brief!).padding() }
     try await check("brief", brief, told, ["Back at"], normal: ["Open in Slack"], never: hidden, links: true)
-    try await check("feedback", UpdateDetails(chat: club, message: club.messages[0]), told, ["Slack", "Feedback"], normal: ["About These Updates", "Why this update?"], never: ["C0EXAMPLE"])
+    try await check("feedback", UpdateDetails(chat: club, message: club.messages[0]), told, ["Slack", "Feedback"], normal: ["About These Updates", "Why this update?"], never: ["EXAMPLE"])
     try await check("updates", Chat(server: club), told, ["Decline", "answer"], normal: ["None of these"], never: hidden)
     try await check("conversation", Chat(server: chat), model, ["Not before", "Message"], normal: ["Is it raining?", "Not before six.", "Message Pip"])
 }
 
 /// What the owner never reads in a conversation.
-private let hidden = ["C0EXAMPLE", "Feedback", "Why this", "Update Waddleby"]
+private let hidden = ["EXAMPLE", "Feedback", "Why this", "Update Waddleby"]
 
 /// A brief with two updates from a chat, and the weekly question with its long answers.
 private func weekly(_ account: ChatAccount, _ api: ChatAPI) throws -> ServerChat {

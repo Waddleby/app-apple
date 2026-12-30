@@ -21,11 +21,12 @@ struct NotificationFeedback: View {
     @State private var confirmMute = false
     @State private var failed = false
 
-    private var name: String? {
-        let app = chat.workspace?.connections?.first { $0.id == rule.source }?.name
-        return [app, rule.name].compactMap(\.self).joined(separator: " · ").nonBlank
+    private var app: String? { chat.workspace?.connections?.first { $0.id == rule.source }?.name }
+    /// What a choice applies to. That is never all of an app.
+    private var scope: String {
+        guard let name = rule.name else { return "this channel or sender" + (app.map { " in " + $0 } ?? "") }
+        return [app, name].compactMap(\.self).joined(separator: " · ")
     }
-    private var scope: String { name ?? "this source" }
 
     private var selection: String {
         switch rule.choice {
@@ -43,7 +44,7 @@ struct NotificationFeedback: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            FeedbackRow(title: name ?? "This source") { feedbackMenu }
+            FeedbackRow(title: rule.name == nil ? app ?? "This source" : scope) { feedbackMenu }
             if failed {
                 Label("Couldn’t save this. Try again.", systemImage: "exclamationmark.triangle")
                     .font(.callout)

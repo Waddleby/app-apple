@@ -291,7 +291,7 @@ def main():
     copy_inputs()
     run = Run(lock, [xcode, output("sw_vers", "-buildVersion"), framework()], options.release, options.release and not options.no_server)
     if options.release:
-        print("This opens windows and takes the focus." + ("" if options.no_layouts else " It also creates an iPhone simulator, starts it and deletes it again."), flush=True)
+        print("This opens windows and takes the focus." + ("" if options.no_layouts else " It also creates two iPhone simulators, one after the other, starts them and deletes them again."), flush=True)
     if not options.layouts:
         run.step("Mac app and its checks", run.mac, [*APP, "Tests"])
         run.step("Pairing contract", run.pairing, ["Tests/PairDevice.json"])

@@ -20,16 +20,16 @@ extension URL {
 }
 
 extension String {
-    /// Bold, code and links within a line, as the server writes them.
+    /// Bold, code and links within a line, as the server writes them. A link with the address of another site as its name stays text.
     var inlineMarkdown: AttributedString? {
         guard var text = try? AttributedString(markdown: self, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) else { return nil }
-        for run in text.runs where run.link?.opensFromText == false { text[run.range].link = nil }
+        for (link, range) in text.runs[\.link] {
+            guard let link else { continue }
+            let name = String(text[range].characters).trimmingCharacters(in: .whitespaces).lowercased()
+            let named = name.hasPrefix("www.") ? "https://" + name : name
+            let honest = !named.contains("://") || URL(string: named)?.site == link.site.lowercased()
+            if !link.opensFromText || !honest { text[range].link = nil }
+        }
         return text
-    }
-
-    /// Where its links lead, each once.
-    var linkedPages: [URL] {
-        guard contains("://"), let text = inlineMarkdown else { return [] }
-        return text.runs.compactMap(\.link).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
     }
 }

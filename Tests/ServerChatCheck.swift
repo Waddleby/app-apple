@@ -95,7 +95,10 @@ struct ServerChatCheck {
     private static func checkUpdates() throws {
         let text = "[Open in Slack](https://club.example/a) [Pay](javascript:pay) [Call](tel:123) [Sign in](https://bank.example@club.example)"
         precondition(text.linkedPages.map(\.absoluteString) == ["https://club.example/a"])
-        let rules = #"[["slack:C0EXAMPLE",null],["mail:18c0ffee",null],["ada@club.example","ada@club.example"],["Garden door open","Garden door open"]]"#
+        // Each line is drawn by itself, so nothing in another line may keep a link from the menu.
+        precondition("One ` here\n[Plan](https://club.example/b)\nand ` there".linkedPages.map(\.absoluteString) == ["https://club.example/b"])
+        precondition("[https://bank.example](https://club.example/c)".linkedPages.isEmpty, "Its name is the address of another site")
+        let rules = #"[["slack:C0EXAMPLE",null],["mail:18c0ffee",null],["ada@club.example","ada@club.example"],["club/garden#12","club/garden#12"],["Heating-2","Heating-2"]]"#
         for rule in try JSONDecoder().decode([[String?]].self, from: Data(rules.utf8)) {
             let json = #"{"id":"1","label":"\#(rule[0]!)","choice":"","messageId":""}"#
             precondition(try JSONDecoder().decode(NotificationRule.self, from: Data(json.utf8)).name == rule[1])
