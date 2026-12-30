@@ -206,24 +206,25 @@ class Run:
                 for old in devices:
                     if old["name"] == "Waddleby layouts":
                         self.call(out, *simctl, "delete", old["udid"])
-            phone = output(*simctl, "create", "Waddleby layouts", "iPhone 17e")
-            if not phone:
-                raise Failed("no simulator for an iPhone 17e")
-            try:
-                self.call(out, *simctl, "bootstatus", phone, "-b")
-                self.call(out, *simctl, "install", phone, app)
-                for size in ("large", "accessibility-extra-extra-extra-large"):
-                    self.call(out, *simctl, "ui", phone, "content_size", size)
-                    self.call(out, *simctl, "launch", "--console", phone, "app.waddleby", "-AppleLanguages", "(en)", "-AppleLocale", "en_US")
-                saved = output(*simctl, "get_app_container", phone, "app.waddleby", "data")
-                if saved:
-                    shutil.copytree(Path(saved) / "Documents", pictures, dirs_exist_ok=True)
-                # simctl also ends well if the app crashes.
-                passed = {l for l in Path(out.name).read_text(errors="replace").splitlines() if l.startswith("PASS ")}
-                if len(passed) != 6 or sum("largest" in l for l in passed) != 3:
-                    raise Failed(f"A screen isn't right. Pictures: {pictures}")
-            finally:
-                subprocess.run([*simctl, "delete", phone], capture_output=True)
+            for model, sizes, wide in (("iPhone 17e", ("large", "accessibility-extra-extra-extra-large"), {}), ("iPhone Duo", ("large",), {"SIMCTL_CHILD_WIDE": "1"})):
+                phone = output(*simctl, "create", "Waddleby layouts", model)
+                if not phone:
+                    raise Failed(f"no simulator for an {model}")
+                try:
+                    self.call(out, *simctl, "bootstatus", phone, "-b")
+                    self.call(out, *simctl, "install", phone, app)
+                    for size in sizes:
+                        self.call(out, *simctl, "ui", phone, "content_size", size)
+                        self.call(out, *simctl, "launch", "--console", phone, "app.waddleby", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", env={**os.environ, **wide})
+                    saved = output(*simctl, "get_app_container", phone, "app.waddleby", "data")
+                    if saved:
+                        shutil.copytree(Path(saved) / "Documents", pictures, dirs_exist_ok=True)
+                finally:
+                    subprocess.run([*simctl, "delete", phone], capture_output=True)
+            # simctl also ends well if the app crashes.
+            passed = {l for l in Path(out.name).read_text(errors="replace").splitlines() if l.startswith("PASS ")}
+            if len(passed) != 13 or sum("largest" in l for l in passed) != 6:
+                raise Failed(f"A screen isn't right. Pictures: {pictures}")
 
     def pairing(self, out):
         """Tests/ChatStub.py pairs by a copy of the contract. It has to be the one of that server release."""

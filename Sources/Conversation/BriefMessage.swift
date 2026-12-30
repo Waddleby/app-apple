@@ -243,7 +243,7 @@ struct BriefMessage: View {
         } else {
             // Only the verified conference link on the current highlight is actionable.
             let text = item.kind == "meeting" ? item.text.components(separatedBy: "\n\nJoin · ").first ?? item.text : item.text
-            DocumentBody(source: text, inChat: true).padding(.vertical, 3)
+            DocumentBody(source: text, inChat: true, links: .open).padding(.vertical, 3)
         }
     }
 

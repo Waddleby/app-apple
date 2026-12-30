@@ -2,6 +2,9 @@ import SwiftUI
 
 struct MessageMenu<Actions: View>: ViewModifier {
     let text: String
+    /// How many updates from connected apps it has.
+    let updates: Int
+    let details: () -> Void
     let debugEnabled: Bool
     let debug: () -> Void
     @ViewBuilder let actions: () -> Actions
@@ -18,6 +21,10 @@ struct MessageMenu<Actions: View>: ViewModifier {
                     UIPasteboard.general.string = text
                     #endif
                 }
+                if updates > 0 {
+                    Button(updates == 1 ? "About This Update…" : "About These Updates…", systemImage: "bell") { details() }
+                }
+                LinkedPages(text: text)
                 if debugEnabled {
                     Button("Debug", systemImage: "ladybug") { debug() }
                 }
@@ -29,6 +36,18 @@ struct MessageMenu<Actions: View>: ViewModifier {
             #if os(macOS)
             .accessibilityActions { actions() }
             #endif
+    }
+}
+
+/// The real addresses behind the links of a text, for its menu. A link can have any name.
+struct LinkedPages: View {
+    let text: String
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        ForEach(text.linkedPages, id: \.self) { page in
+            Button { openURL(page) } label: { Label { Text(verbatim: page.absoluteString) } icon: { Image(systemName: "link") } }
+        }
     }
 }
 

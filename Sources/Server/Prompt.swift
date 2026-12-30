@@ -26,8 +26,8 @@ struct Prompt: Decodable, Identifiable, Equatable {
             if mode == "text" { return choices.isEmpty && ids.isEmpty }
             return (mode == "single" || multiple) && (2...6).contains(choices.count) && Set(ids).count == ids.count
                 && ordered(Set(ids)) != nil && choices.enumerated().allSatisfy { index, option in
-                    option.id == String(index + 1) && (1...80).contains(option.label.unicodeScalars.count)
-                        && option.label.rangeOfCharacter(from: .newlines) == nil
+                    // However long a label is, it wraps. Its length never makes a question unanswerable.
+                    option.id == String(index + 1) && !option.label.isBlank
                 }
         }
     }

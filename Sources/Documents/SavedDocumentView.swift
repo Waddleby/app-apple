@@ -426,15 +426,16 @@ private struct DocumentSelection: ViewModifier {
 struct DocumentBody: View {
     let source: String
     var inChat = false
-    /// A result names its pages in the text and has no list of sources.
-    var links = false
+    /// What a link in a chat does. A text with a list of its sources has none, because the list shows their real addresses.
+    enum Links { case none, open, overApp }
+    var links = Links.none
     var preview: ((URL) -> Void)?
     @Environment(\.dynamicTypeSize) private var textSize
 
     private func inline(_ value: String) -> Text {
-        if var formatted = try? AttributedString(markdown: value, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) {
-            // Keep links in the explicit source list, with their real destination.
-            if inChat, !links { formatted.link = nil }
+        if var formatted = value.inlineMarkdown {
+            if inChat, links == .none { formatted.link = nil }
+            if inChat { for run in formatted.runs where run.link != nil { formatted[run.range].underlineStyle = Text.LineStyle.single } }
             return Text(formatted)
         }
         return Text(verbatim: value)
@@ -521,12 +522,11 @@ struct DocumentBody: View {
         .modifier(DocumentSelection(inChat: inChat))
         .lineSpacing(inChat ? 1 : 3)
         .environment(\.openURL, OpenURLAction { url in
-            guard ["http", "https"].contains(url.scheme?.lowercased() ?? ""), url.host() != nil,
-                  url.user() == nil, url.password() == nil else { return .discarded }
+            guard url.opensFromText else { return .discarded }
             if let preview { preview(url); return .handled }
             #if os(iOS)
             // The page opens over the app with its real address on top.
-            if links { return .systemAction(url, prefersInApp: true) }
+            if links == .overApp { return .systemAction(url, prefersInApp: true) }
             #endif
             return .systemAction
         })

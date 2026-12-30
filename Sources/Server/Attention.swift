@@ -47,6 +47,11 @@ struct NotificationRule: Decodable, Identifiable {
     var related: String?
     let preference: Bool?
     let id, label, choice, messageId: String
+
+    /// A sender or the title of a watch. Without either the server sends the ID of a channel or a notice, which says nothing to anyone.
+    var name: String? {
+        label.contains { $0.isWhitespace || $0 == "@" } || label.allSatisfy(\.isLetter) ? label.nonBlank : nil
+    }
 }
 
 struct DeliveryRule: Decodable, Identifiable {

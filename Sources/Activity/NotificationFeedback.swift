@@ -16,15 +16,16 @@ private struct FeedbackRow<Control: View>: View {
 struct NotificationFeedback: View {
     let chat: ServerChat
     let rule: NotificationRule
+    /// On a page of its own the reason is open.
+    var explains = false
     @State private var confirmMute = false
     @State private var failed = false
 
-    private var scope: String {
-        if let id = rule.source, let name = chat.workspace?.connections?.first(where: { $0.id == id })?.name {
-            return name + " · " + rule.label
-        }
-        return rule.label
+    private var name: String? {
+        let app = chat.workspace?.connections?.first { $0.id == rule.source }?.name
+        return [app, rule.name].compactMap(\.self).joined(separator: " · ").nonBlank
     }
+    private var scope: String { name ?? "this source" }
 
     private var selection: String {
         switch rule.choice {
@@ -42,7 +43,7 @@ struct NotificationFeedback: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            FeedbackRow(title: scope) { feedbackMenu }
+            FeedbackRow(title: name ?? "This source") { feedbackMenu }
             if failed {
                 Label("Couldn’t save this. Try again.", systemImage: "exclamationmark.triangle")
                     .font(.callout)
@@ -72,14 +73,20 @@ struct NotificationFeedback: View {
                 .font(.caption).foregroundStyle(.secondary)
         }
         if let why = rule.why, !why.isEmpty {
-            DisclosureGroup("Why this update?") {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(verbatim: why)
-                    if let idea = rule.suggestion, !idea.isEmpty {
-                        Label(idea, systemImage: "lightbulb")
-                    }
-                }.frame(maxWidth: .infinity, alignment: .leading)
-            }.font(.callout)
+            let reason = VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: why)
+                if let idea = rule.suggestion, !idea.isEmpty {
+                    Label(idea, systemImage: "lightbulb")
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+            if explains {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Why this update?").fontWeight(.medium).accessibilityAddTraits(.isHeader)
+                    reason.foregroundStyle(.secondary)
+                }.font(.callout)
+            } else {
+                DisclosureGroup("Why this update?") { reason }.font(.callout)
+            }
         }
     }
 
@@ -132,6 +139,29 @@ struct NotificationFeedback: View {
             choose(choice)
         }
         .accessibilityAddTraits(choice == rule.choice ? .isSelected : [])
+    }
+}
+
+/// Why the updates of one message came, and what the owner thinks of them. The menu of the message opens it.
+struct UpdateDetails: View {
+    let chat: ServerChat
+    let message: ServerMessage
+
+    var body: some View {
+        let rules = chat.updates(in: message), title = rules.count > 1 ? "About These Updates" : "About This Update"
+        ProjectSheet(title: title, width: 460, preferredHeight: 180) { _ in
+            VStack(alignment: .leading, spacing: 14) {
+                #if os(macOS)
+                Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+                #endif
+                if rules.isEmpty { Text("This isn’t available anymore.").foregroundStyle(.secondary) }
+                ForEach(rules) { rule in
+                    if rule.id != rules.first?.id { Divider() }
+                    NotificationFeedback(chat: chat, rule: rule, explains: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } actions: {}
     }
 }
 

@@ -162,9 +162,9 @@ struct TimelineMessage: View {
         if let brief {
             BriefMessage(chat: chat, messageID: row.id, brief: brief)
         } else {
-            let reply = DocumentBody(source: row.body, inChat: true, links: row.session != nil).fixedSize(horizontal: false, vertical: true)
-            // A label on several lines would be read again for each of them, with the marks of the table.
-            if row.body.contains("\n") {
+            let reply = DocumentBody(source: row.body, inChat: true, links: row.session != nil ? .overApp : .open).fixedSize(horizontal: false, vertical: true)
+            // A label on several lines would be read again for each of them, with the marks of the table. A link has to stay one.
+            if row.body.contains("\n") || !row.body.linkedPages.isEmpty {
                 reply.accessibilityElement(children: .contain).accessibilityLabel(model.name)
             } else {
                 reply.accessibilityLabel("\(model.name), \(row.body)")
@@ -307,7 +307,9 @@ struct TimelineMessage: View {
     // MARK: - Menu
 
     private func menu<Actions: View>(_ text: String, @ViewBuilder actions: @escaping () -> Actions) -> MessageMenu<Actions> {
-        MessageMenu(text: text, debugEnabled: messageDebug, debug: { sheet.wrappedValue = .trace(row) }, actions: actions)
+        let updates = chat.updates(in: row).count
+        return MessageMenu(text: text, updates: updates, details: { sheet.wrappedValue = .updates(row) },
+                           debugEnabled: messageDebug, debug: { sheet.wrappedValue = .trace(row) }, actions: actions)
     }
 
     @ViewBuilder private var ownerActions: some View {

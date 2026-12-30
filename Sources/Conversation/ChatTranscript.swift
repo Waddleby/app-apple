@@ -108,6 +108,8 @@ extension ServerMessage {
         // Cross-topic questions already have a topic link. Local decisions
         // get a jump to the original message and approvals stay reviewable.
         let brief = (briefLinks ?? []).filter { link in
+            // The menu of the message has everything about its updates.
+            if link.kind == "event" { return false }
             if link.kind == "upcoming", let job = workspace?.schedules?.first(where: { $0.id == link.id }),
                job.kind == "research" {
                 return keepHere(job.topicId)
@@ -123,6 +125,13 @@ extension ServerMessage {
 }
 
 extension ServerChat {
+    /// The updates from connected apps in a message. Those of a brief have no message of their own, so the brief lists them.
+    func updates(in message: ServerMessage) -> [NotificationRule] {
+        (workspace?.notifications ?? []).filter { rule in
+            rule.messageId.isEmpty ? message.briefLinks?.contains { $0.id == rule.id } == true : rule.messageId == message.id
+        }
+    }
+
     enum Receipt: Equatable {
         case sent, read(Date?), failed
     }
