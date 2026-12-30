@@ -38,4 +38,36 @@ jobs:
           exit 1
       # Everything, also what opens windows, because nobody works on this Mac. It has no Docker for the real backend.
       - name: Build for Mac, iPhone and iPad, and check
-        run: python3 ci.py --release --no-server
+        run: python3 ci.py --release --no-server --no-layouts
+
+  iphone:
+    # Next to the job above, so nobody waits longer. It also builds the simulator app, which that job leaves out.
+    # Not in the merge queue: it isn't required there, and could take the only free Mac from the job that is.
+    if: github.event_name != 'merge_group'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27.3
+        run: |
+          for app in /Applications/Xcode_27.3*.app /Applications/Xcode.app; do
+            [[ -d "$app" ]] || continue
+            export DEVELOPER_DIR="$app/Contents/Developer"
+            if xcodebuild -version | grep -Fxq 'Xcode 27.3'; then
+              echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          echo "::error::Xcode 27.3 is required on the Apple runner"
+          exit 1
+      - name: Check a few screens on an iPhone
+        run: python3 ci.py --layouts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # Also after a success, so a reviewer can look at the screens.
+        if: always()
+        with:
+          name: layouts
+          path: ~/Library/Caches/waddleby-ci/logs
+          retention-days: 7
