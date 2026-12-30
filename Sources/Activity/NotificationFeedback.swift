@@ -24,7 +24,7 @@ struct NotificationFeedback: View {
     private var app: String? { chat.workspace?.connections?.first { $0.id == rule.source }?.name }
     /// What a choice applies to. That is never all of an app.
     private var scope: String {
-        guard let name = rule.name else { return "this channel or sender" + (app.map { " in " + $0 } ?? "") }
+        guard let name = rule.name else { return "this source" + (app.map { " in " + $0 } ?? "") }
         return [app, name].compactMap(\.self).joined(separator: " · ")
     }
 

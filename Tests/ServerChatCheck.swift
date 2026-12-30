@@ -97,8 +97,9 @@ struct ServerChatCheck {
         precondition(text.linkedPages.map(\.absoluteString) == ["https://club.example/a"])
         // Each line is drawn by itself, so nothing in another line may keep a link from the menu.
         precondition("One ` here\n[Plan](https://club.example/b)\nand ` there".linkedPages.map(\.absoluteString) == ["https://club.example/b"])
+        precondition(#"[Plan](https:\/\/club.example/b)"#.linkedPages.map(\.absoluteString) == ["https://club.example/b"], "An address can be escaped")
         precondition("[https://bank.example](https://club.example/c)".linkedPages.isEmpty, "Its name is the address of another site")
-        let rules = #"[["slack:C0EXAMPLE",null],["mail:18c0ffee",null],["ada@club.example","ada@club.example"],["club/garden#12","club/garden#12"],["Heating-2","Heating-2"]]"#
+        let rules = #"[["slack:C0EXAMPLE",null],["mail:18c0ffee",null],["calendar:1@club.example",null],["ada@club.example","ada@club.example"],["club/garden#12","club/garden#12"],["Heating-2","Heating-2"]]"#
         for rule in try JSONDecoder().decode([[String?]].self, from: Data(rules.utf8)) {
             let json = #"{"id":"1","label":"\#(rule[0]!)","choice":"","messageId":""}"#
             precondition(try JSONDecoder().decode(NotificationRule.self, from: Data(json.utf8)).name == rule[1])
