@@ -49,6 +49,9 @@ private func checkLayouts() async throws {
     // At the largest size the field for messages has room only for “Message…”.
     let brief = ScrollView { BriefMessage(chat: club, messageID: "1", brief: club.messages[0].brief!).padding() }
     try await check("brief", brief, told, ["Back at"], normal: ["Open in Slack"], never: hidden, links: true)
+    let market = ServerMessage(id: "3", seq: 3, author: .assistant, body: "The tulip market is open.\n[Open the page](https://club.example/market)", createdAt: .now, state: nil)
+    let monitor = ScheduleLink(id: "tulips", topicId: "main", kind: "monitor", cadence: "", detail: "Tulip market", outcome: "delivered", when: nil, delivery: true)
+    try await check("monitor", ScrollView { ResearchReply(chat: club, row: market, report: monitor).padding() }, told, ["Open the"], normal: ["Monitor update", "Open the page"], links: true)
     try await check("feedback", UpdateDetails(chat: club, message: club.messages[0]), told, ["Slack", "Feedback"], normal: ["About These Updates", "Why this update?"], never: ["EXAMPLE"])
     try await check("updates", Chat(server: club), told, ["Decline", "answer"], normal: ["None of these"], never: hidden)
     try await check("conversation", Chat(server: chat), model, ["Not before", "Message"], normal: ["Is it raining?", "Not before six.", "Message Pip"])
@@ -100,7 +103,8 @@ private func check(_ name: String, _ view: some View, _ model: Model, _ always: 
         let seen = try read(picture), missing = lines.filter { line in !seen.contains { $0.contains(line) } }
             + never.filter { line in seen.contains { $0.contains(line) } }.map { "no " + $0 } + (links && !hasLink(picture) ? ["a link"] : [])
         if missing.isEmpty || ContinuousClock.now > limit {
-            try picture.pngData()!.write(to: .documentsDirectory.appending(path: "\(name)-\(size).png"))
+            // ci.py names a folder of the Mac, and reports a picture that isn't there.
+            try picture.pngData()!.write(to: URL(filePath: ProcessInfo.processInfo.environment["PICTURES"]!).appending(path: "\(name)-\(size).png"))
             precondition(missing.isEmpty, "\(name) at the \(size) text size: not on one line: \(missing). Read: \(seen)")
             break
         }

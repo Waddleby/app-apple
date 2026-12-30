@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Only standalone HTTPS lines from a research delivery become links, shown by their real host and never by a label
-/// from the response.
+/// The sources are standalone HTTPS lines of the delivery, shown by their real host and never by a label from the response.
+/// The text of a monitor has links like any other message.
 struct ResearchReply: View {
     let chat: ServerChat
     let row: ServerMessage
@@ -34,7 +34,7 @@ struct ResearchReply: View {
                     .frame(minHeight: actionHeight).contentShape(.rect)
                 }.buttonStyle(.plain).foregroundStyle(.secondary).help("View check details")
                 if !text.isEmpty {
-                    DocumentBody(source: text, inChat: true).fixedSize(horizontal: false, vertical: true)
+                    DocumentBody(source: text, inChat: true, links: .open).fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !sources.isEmpty, report.kind != "research" {
