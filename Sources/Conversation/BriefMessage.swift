@@ -5,6 +5,11 @@ extension MessageBrief {
     var isEmpty: Bool { title.isEmpty || sections.allSatisfy { $0.items.isEmpty } }
 }
 
+extension MessageBrief.Item {
+    /// Only the verified conference link on the current highlight is actionable.
+    var drawn: String { kind == "meeting" ? text.components(separatedBy: "\n\nJoin · ").first ?? text : text }
+}
+
 private extension MessageBrief {
     // A server calendar day is not an instant. It must not shift when travelling.
     var dateLabel: String {
@@ -241,9 +246,7 @@ struct BriefMessage: View {
         if let target = item.target(in: chat.workspace, prompts: chat.prompts) {
             Button { open(target) } label: { link(item, to: target) }.buttonStyle(.plain)
         } else {
-            // Only the verified conference link on the current highlight is actionable.
-            let text = item.kind == "meeting" ? item.text.components(separatedBy: "\n\nJoin · ").first ?? item.text : item.text
-            DocumentBody(source: text, inChat: true, links: .open).padding(.vertical, 3)
+            DocumentBody(source: item.drawn, inChat: true, links: .open).padding(.vertical, 3)
         }
     }
 

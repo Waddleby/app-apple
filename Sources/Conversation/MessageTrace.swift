@@ -2,6 +2,8 @@ import SwiftUI
 
 struct MessageMenu<Actions: View>: ViewModifier {
     let text: String
+    /// What the bubble draws, if that isn't the whole text at once.
+    let drawn: [String]
     /// How many updates from connected apps it has.
     let updates: Int
     let details: () -> Void
@@ -24,7 +26,7 @@ struct MessageMenu<Actions: View>: ViewModifier {
                 if updates > 0 {
                     Button(updates == 1 ? "About This Update…" : "About These Updates…", systemImage: "bell") { details() }
                 }
-                LinkedPages(text: text)
+                LinkedPages(texts: [text] + drawn)
                 if debugEnabled {
                     Button("Debug", systemImage: "ladybug") { debug() }
                 }
@@ -39,13 +41,15 @@ struct MessageMenu<Actions: View>: ViewModifier {
     }
 }
 
-/// The real addresses behind the links of a text, for its menu. A link can have any name.
+/// The real addresses behind the links of these texts, each once, for the menu. A link can have any name. A part of a message can have
+/// a link that the whole doesn't, so it needs each text as it is drawn.
 struct LinkedPages: View {
-    let text: String
+    let texts: [String]
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        ForEach(text.linkedPages, id: \.self) { page in
+        let pages = texts.flatMap(\.linkedPages).reduce(into: [URL]()) { if !$0.contains($1) { $0.append($1) } }
+        ForEach(pages, id: \.self) { page in
             Button { openURL(page) } label: { Label { Text(verbatim: page.absoluteString) } icon: { Image(systemName: "link") } }
         }
     }

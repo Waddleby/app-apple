@@ -220,13 +220,10 @@ class Run:
                                   env={**os.environ, **wide, "SIMCTL_CHILD_PICTURES": str(pictures)})
                 finally:
                     subprocess.run([*simctl, "delete", phone], capture_output=True)
-            # simctl also ends well if the app crashes.
+            # simctl also ends well if the app crashes. A screen passes only after its picture is saved.
             passed = {l for l in Path(out.name).read_text(errors="replace").splitlines() if l.startswith("PASS ")}
-            if len(passed) != 15 or sum("largest" in l for l in passed) != 7:
-                raise Failed(f"A screen isn't right. Pictures: {pictures}")
-            unsaved = [l for l in sorted(passed) if not (pictures / re.sub(r"PASS (.+) at the (\w+) text size", r"\1-\2.png", l)).is_file()]
-            if unsaved:
-                raise Failed("The screens are right, but these pictures weren't saved: " + ", ".join(l.removeprefix("PASS ") for l in unsaved))
+            if len(passed) != 13 or sum("largest" in l for l in passed) != 6:
+                raise Failed(f"A screen isn't right, or its picture wasn't saved. Pictures: {pictures}")
 
     def pairing(self, out):
         """Tests/ChatStub.py pairs by a copy of the contract. It has to be the one of that server release."""

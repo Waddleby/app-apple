@@ -229,7 +229,7 @@ struct InboxUpdate: View {
                         Text(content.inlineMarkdown ?? AttributedString(content)).lineLimit(3).textSelection(.enabled)
                     }
                 }
-                .contextMenu { LinkedPages(text: content) }
+                .contextMenu { LinkedPages(texts: [content]) }
                 if expandable {
                     Button(expanded ? "Show less" : "Show more") { expanded.toggle() }
                         .buttonStyle(.textRow)
