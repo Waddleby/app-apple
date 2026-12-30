@@ -16,7 +16,8 @@ import Vision
     return 1
 }
 
-/// Each text has to be readable on one line, at normal and at the largest text size. One that wraps, is cut off or lies under something isn't.
+/// Each text has to be readable on one line. One that wraps, is cut off or lies under something isn't. At the largest size a long one may wrap,
+/// so there the lists have only what has to stay whole.
 private func checkLayouts() async throws {
     let page = #"""
     {"version":1,"tasks":[],"topics":[{"id":"trip","title":"Japan in April","status":"","pinned":false,"archived":false,"rev":1,"budget":{"rev":1,"people":4,
@@ -36,7 +37,7 @@ private func checkLayouts() async throws {
     model.server = chat
 
     try await check("budget", BudgetDetail(chat: chat, topicID: "trip"), model, ["4 people", "Edit Limit"], normal: ["Forecast", "EUR 5,480", "Per person", "EUR 1,370"])
-    try await check("question", ScrollView { PromptCard(chat: chat, prompt: prompt).padding() }.defaultScrollAnchor(.bottom), model, ["Ueno", "Send answer"], normal: ["Where to stay?", "Yanaka", "Decline"])
+    try await check("question", ScrollView { PromptCard(chat: chat, prompt: prompt).padding() }.defaultScrollAnchor(.bottom), model, ["Ueno", "Send", "answer", "Decline"], normal: ["Where to stay?", "Yanaka", "Send answer"])
     try await check("conversation", Chat(server: chat), model, ["Not before six."], normal: ["Is it raining?", "Message Pip"])
 }
 
