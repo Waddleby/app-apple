@@ -15,14 +15,7 @@ struct MessageMenu<Actions: View>: ViewModifier {
         content
             .contentShape(.rect)
             .contextMenu {
-                Button("Copy", systemImage: "doc.on.doc") {
-                    #if os(macOS)
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(text, forType: .string)
-                    #else
-                    UIPasteboard.general.string = text
-                    #endif
-                }
+                CopyButton(text: text)
                 if updates > 0 {
                     Button(updates == 1 ? "About This Update…" : "About These Updates…", systemImage: "bell") { details() }
                 }
@@ -38,6 +31,44 @@ struct MessageMenu<Actions: View>: ViewModifier {
             #if os(macOS)
             .accessibilityActions { actions() }
             #endif
+    }
+}
+
+struct CopyButton: View {
+    let text: String
+
+    var body: some View {
+        Button("Copy", systemImage: "doc.on.doc") {
+            #if os(macOS)
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+            #else
+            UIPasteboard.general.string = text
+            #endif
+        }
+    }
+}
+
+/// For a text with links outside the messages. It can't be selected then, because that takes the long press.
+struct LinkMenu: ViewModifier {
+    let text: String
+
+    func body(content: Content) -> some View {
+        if text.linkedPages.isEmpty { content } else {
+            content.contextMenu {
+                CopyButton(text: text)
+                LinkedPages(texts: [text])
+            }
+        }
+    }
+}
+
+extension AttributedString {
+    /// A link in a sentence is seen without its color too.
+    var underlinedLinks: AttributedString {
+        var text = self
+        for run in runs where run.link != nil { text[run.range].underlineStyle = Text.LineStyle.single }
+        return text
     }
 }
 
