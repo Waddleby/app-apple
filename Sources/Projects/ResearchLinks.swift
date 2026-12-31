@@ -68,8 +68,8 @@ extension ServerChat {
     }
 }
 
-/// A citation belongs to this exact delivery. Search candidates and prose
-/// are never turned into links or counted as visited sites.
+/// A citation belongs to this exact delivery. Search candidates and links in
+/// prose are never citations or counted as visited sites.
 struct ResearchContent {
     let text: String
     let citations: [URL]

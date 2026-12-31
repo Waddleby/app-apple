@@ -193,6 +193,7 @@ class Run:
         objects = products / f"data/Build/Intermediates.noindex/Waddleby.build/{self.configuration}-iphonesimulator/Waddleby.build/Objects-normal/arm64"
         simctl, pictures = ("xcrun", "simctl"), LOGS / "layouts"
         shutil.rmtree(pictures, ignore_errors=True)
+        pictures.mkdir()
         with tempfile.TemporaryDirectory(prefix="waddleby-check-") as work:
             app = Path(work) / "Waddleby.app"
             self.call(out, "cp", "-Rc", products / "Waddleby.app", app)
@@ -215,16 +216,14 @@ class Run:
                     self.call(out, *simctl, "install", phone, app)
                     for size in sizes:
                         self.call(out, *simctl, "ui", phone, "content_size", size)
-                        self.call(out, *simctl, "launch", "--console", phone, "app.waddleby", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", env={**os.environ, **wide})
-                    saved = output(*simctl, "get_app_container", phone, "app.waddleby", "data")
-                    if saved:
-                        shutil.copytree(Path(saved) / "Documents", pictures, dirs_exist_ok=True)
+                        self.call(out, *simctl, "launch", "--console", phone, "app.waddleby", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                                  env={**os.environ, **wide, "SIMCTL_CHILD_PICTURES": str(pictures)})
                 finally:
                     subprocess.run([*simctl, "delete", phone], capture_output=True)
-            # simctl also ends well if the app crashes.
+            # simctl also ends well if the app crashes. A screen passes only after its picture is saved.
             passed = {l for l in Path(out.name).read_text(errors="replace").splitlines() if l.startswith("PASS ")}
             if len(passed) != 13 or sum("largest" in l for l in passed) != 6:
-                raise Failed(f"A screen isn't right. Pictures: {pictures}")
+                raise Failed(f"A screen isn't right, or its picture wasn't saved. Pictures: {pictures}")
 
     def pairing(self, out):
         """Tests/ChatStub.py pairs by a copy of the contract. It has to be the one of that server release."""

@@ -148,14 +148,15 @@ struct TimelineMessage: View {
         } else if let work = row.browsed {
             said(BrowserEntry(chat: chat, work: work, summary: row.body, tail: tail))
         } else if let report {
-            said(reportBubble(report), aloud: ResearchContent(row.body).text)
+            let text = ResearchContent(row.body).text
+            said(reportBubble(report), aloud: text, drawn: [text])
         } else {
-            said(words(brief).assistantBubble(tail: tail && !asked.contains(where: \.isQuestion)))
+            said(words(brief).assistantBubble(tail: tail && !asked.contains(where: \.isQuestion)), drawn: (brief?.sections ?? []).flatMap(\.items).map(\.drawn))
         }
     }
 
-    private func said(_ bubble: some View, aloud: String? = nil) -> some View {
-        bubble.modifier(menu(row.body) { assistantActions(aloud ?? row.body) }).assistantBubblePosition()
+    private func said(_ bubble: some View, aloud: String? = nil, drawn: [String] = []) -> some View {
+        bubble.modifier(menu(row.body, drawn: drawn) { assistantActions(aloud ?? row.body) }).assistantBubblePosition()
     }
 
     @ViewBuilder private func words(_ brief: MessageBrief?) -> some View {
@@ -306,9 +307,9 @@ struct TimelineMessage: View {
 
     // MARK: - Menu
 
-    private func menu<Actions: View>(_ text: String, @ViewBuilder actions: @escaping () -> Actions) -> MessageMenu<Actions> {
+    private func menu<Actions: View>(_ text: String, drawn: [String] = [], @ViewBuilder actions: @escaping () -> Actions) -> MessageMenu<Actions> {
         let updates = chat.updates(in: row).count
-        return MessageMenu(text: text, updates: updates, details: { sheet.wrappedValue = .updates(row) },
+        return MessageMenu(text: text, drawn: drawn, updates: updates, details: { sheet.wrappedValue = .updates(row) },
                            debugEnabled: messageDebug, debug: { sheet.wrappedValue = .trace(row) }, actions: actions)
     }
 

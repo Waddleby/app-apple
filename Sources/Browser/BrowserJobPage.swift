@@ -78,6 +78,7 @@ struct BrowserJobPage: View {
             }
             if let report {
                 let text = DocumentBody(source: report.body, inChat: true, links: .overApp).fixedSize(horizontal: false, vertical: true)
+                    .modifier(LinkMenu(text: report.body)).opensPages()
                     .frame(maxWidth: .infinity, alignment: .leading)
                 // The conversation next to this shows the same.
                 if chat.showsResult(of: work.id) { DisclosureGroup("Result") { text.padding(.top, 6) } } else { text }
@@ -130,7 +131,9 @@ struct BrowserJobPage: View {
                     if let message = entry.message {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(verbatim: message.author == "you" ? "You" : name).font(.subheadline.weight(.semibold))
-                            if message.author == "pip" { DocumentBody(source: message.body) } else { JobText(message.body) }
+                            if message.author == "pip" {
+                                DocumentBody(source: message.body, links: .overApp, selects: message.body.linkedPages.isEmpty).modifier(LinkMenu(text: message.body)).opensPages()
+                            } else { JobText(message.body) }
                             ForEach(message.decision?.lines ?? [], id: \.self) { Text(verbatim: $0).font(.footnote).foregroundStyle(.readable) }
                         }
                     } else if let step = entry.step {
@@ -168,13 +171,16 @@ extension BrowserRun.Step {
     }
 }
 
-/// Text of a job with its links. It is a report about a page, so nothing else in it is formatted.
+/// Text of a job with its links. It is a report about a page, so nothing else in it is formatted. The page can influence it,
+/// so its links follow the rules of a message, and the menu has their real addresses.
 struct JobText: View {
     let text: String
     init(_ text: String) { self.text = text }
+    var words: AttributedString { text.inlineMarkdown?.underlinedLinks ?? AttributedString(text) }
+
     var body: some View {
-        let styled = try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))
-        Text(styled ?? AttributedString(text)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+        Text(words).fixedSize(horizontal: false, vertical: true)
+            .modifier(DocumentSelection(on: text.linkedPages.isEmpty)).modifier(LinkMenu(text: text)).opensPages()
     }
 }
 

@@ -416,10 +416,10 @@ private struct TableCell: Layout {
     }
 }
 
-private struct DocumentSelection: ViewModifier {
-    let inChat: Bool
+struct DocumentSelection: ViewModifier {
+    let on: Bool
     func body(content: Content) -> some View {
-        if inChat { content } else { content.textSelection(.enabled) }
+        if on { content.textSelection(.enabled) } else { content }
     }
 }
 
@@ -429,14 +429,15 @@ struct DocumentBody: View {
     /// What a link in a chat does. A text with a list of its sources has none, because the list shows their real addresses.
     enum Links { case none, open, overApp }
     var links = Links.none
+    /// Off where a long press opens the menu with the addresses.
+    var selects = true
     var preview: ((URL) -> Void)?
     @Environment(\.dynamicTypeSize) private var textSize
 
     private func inline(_ value: String) -> Text {
         if var formatted = value.inlineMarkdown {
             if inChat, links == .none { formatted.link = nil }
-            if inChat { for run in formatted.runs where run.link != nil { formatted[run.range].underlineStyle = Text.LineStyle.single } }
-            return Text(formatted)
+            return Text(links == .none ? formatted : formatted.underlinedLinks)
         }
         return Text(verbatim: value)
     }
@@ -519,7 +520,7 @@ struct DocumentBody: View {
             }
         }
         .frame(maxWidth: inChat ? nil : .infinity, alignment: .leading)
-        .modifier(DocumentSelection(inChat: inChat))
+        .modifier(DocumentSelection(on: selects && !inChat))
         .lineSpacing(inChat ? 1 : 3)
         .environment(\.openURL, OpenURLAction { url in
             guard url.opensFromText else { return .discarded }
