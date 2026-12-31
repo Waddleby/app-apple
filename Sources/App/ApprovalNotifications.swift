@@ -162,6 +162,29 @@ struct ApprovalStatus: View {
     }
 }
 
+/// An urgent alert can only get through a Focus while the owner lets it in the system's settings.
+struct FocusAlerts: View {
+    @Environment(\.openURL) private var openURL
+
+    static func areOff() async -> Bool {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        // Before the owner allows notifications, and in a build without the capability, there is nothing to turn on.
+        return settings.authorizationStatus == .authorized && settings.timeSensitiveSetting == .disabled
+    }
+
+    var body: some View {
+        Text("Urgent alerts can’t get through a Focus because Time Sensitive Notifications are off.")
+            .fixedSize(horizontal: false, vertical: true)
+        #if os(macOS)
+        Button("Open System Settings…") {
+            openURL(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=app.waddleby")!)
+        }
+        #else
+        Button("Open Settings") { openURL(URL(string: UIApplication.openNotificationSettingsURLString)!) }
+        #endif
+    }
+}
+
 struct ApprovalNotifications: ViewModifier {
     let chat: ServerChat
     @Environment(Model.self) private var model
