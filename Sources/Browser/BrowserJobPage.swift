@@ -78,7 +78,7 @@ struct BrowserJobPage: View {
             }
             if let report {
                 let text = DocumentBody(source: report.body, inChat: true, links: .overApp).fixedSize(horizontal: false, vertical: true)
-                    .modifier(LinkMenu(text: report.body))
+                    .modifier(LinkMenu(text: report.body)).opensPages()
                     .frame(maxWidth: .infinity, alignment: .leading)
                 // The conversation next to this shows the same.
                 if chat.showsResult(of: work.id) { DisclosureGroup("Result") { text.padding(.top, 6) } } else { text }
@@ -132,7 +132,7 @@ struct BrowserJobPage: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(verbatim: message.author == "you" ? "You" : name).font(.subheadline.weight(.semibold))
                             if message.author == "pip" {
-                                DocumentBody(source: message.body, links: .overApp, selects: message.body.linkedPages.isEmpty).modifier(LinkMenu(text: message.body))
+                                DocumentBody(source: message.body, links: .overApp, selects: message.body.linkedPages.isEmpty).modifier(LinkMenu(text: message.body)).opensPages()
                             } else { JobText(message.body) }
                             ForEach(message.decision?.lines ?? [], id: \.self) { Text(verbatim: $0).font(.footnote).foregroundStyle(.readable) }
                         }
