@@ -85,6 +85,8 @@ struct MessageBrief: Decodable, Equatable {
     struct Item: Decodable, Equatable {
         let text, kind: String
         var id, topicId, action: String?
+        /// The notifications this line is about. Missing from a server before contract 1.18.
+        var updates: [String]?
     }
 }
 

@@ -49,7 +49,7 @@ private func checkLayouts() async throws {
     // At the largest size the field for messages has room only for “Message…”.
     let brief = ScrollView { BriefMessage(chat: club, messageID: "1", brief: club.messages[0].brief!).padding() }
     try await check("brief", brief, told, ["Back at"], normal: ["Open in Slack"], never: hidden, links: true)
-    try await check("feedback", UpdateDetails(chat: club, message: club.messages[0]), told, ["Slack", "Feedback"], normal: ["About These Updates", "Why this update?"], never: ["EXAMPLE"])
+    try await check("feedback", UpdateDetails(chat: club, message: club.messages[0]), told, ["Slack", "Feedback"], normal: ["About These Updates", "Ben asks who has the key.", "Why this update?"], never: ["EXAMPLE"])
     try await check("updates", Chat(server: club), told, ["Decline", "answer"], normal: ["None of these"], never: hidden)
     try await check("conversation", Chat(server: chat), model, ["Not before", "Message"], normal: ["Is it raining?", "Not before six.", "Message Pip"])
 }
@@ -60,7 +60,7 @@ private let hidden = ["EXAMPLE", "Feedback", "Why this", "Update Waddleby"]
 /// A brief with two updates from a chat, and the weekly question with its long answers.
 private func weekly(_ account: ChatAccount, _ api: ChatAPI) throws -> ServerChat {
     let lines = ["Garden club · Ada asks for help with the pump.", "Garden club · Ben asks who has the key."].map { $0 + " [Open in Slack](https://club.example/a)" }
-    let brief = MessageBrief(title: "Back at work", day: "2026-12-30", sections: [.init(title: "Since your last brief", items: lines.map { .init(text: $0, kind: "note") })])
+    let brief = MessageBrief(title: "Back at work", day: "2026-12-30", sections: [.init(title: "Since your last brief", items: zip(lines, ["a", "b"]).map { .init(text: $0, kind: "note", updates: [$1]) })])
     let rules = ["a", "b"].map { #"{"id":"\#($0)","source":"slack","label":"slack:C0EXAMPLE","choice":"","messageId":"","ratingRev":0,"why":"It names you."}"# }.joined(separator: ",")
     let page = #"{"version":1,"tasks":[],"topics":[],"connections":[{"id":"slack","name":"Slack","status":"ok","gaps":0}],"notifications":[\#(rules)]}"#
     let options = ["1 · Garden club · The plan for the spring market now has a second page with the stalls and who looks after them.",

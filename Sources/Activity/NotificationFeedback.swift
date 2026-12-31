@@ -149,7 +149,10 @@ struct UpdateDetails: View {
     let message: ServerMessage
 
     var body: some View {
-        let rules = chat.updates(in: message), title = rules.count > 1 ? "About These Updates" : "About This Update"
+        let lines = (message.brief?.sections ?? []).flatMap(\.items), order = lines.flatMap { $0.updates ?? [] }
+        /// In the order of the brief. What it doesn't name comes last, as from an older server.
+        let rules = chat.updates(in: message).sorted { (order.firstIndex(of: $0.id) ?? .max) < (order.firstIndex(of: $1.id) ?? .max) }
+        let title = rules.count > 1 ? "About These Updates" : "About This Update"
         ProjectSheet(title: title, width: 460, preferredHeight: 180) { _ in
             VStack(alignment: .leading, spacing: 14) {
                 #if os(macOS)
@@ -158,6 +161,10 @@ struct UpdateDetails: View {
                 if rules.isEmpty { Text("This isn’t available anymore.").foregroundStyle(.secondary) }
                 ForEach(rules) { rule in
                     if rule.id != rules.first?.id { Divider() }
+                    if let line = lines.first(where: { $0.updates?.contains(rule.id) == true }) {
+                        DocumentBody(source: line.drawn, inChat: true, links: .open).fixedSize(horizontal: false, vertical: true)
+                            .modifier(LinkMenu(text: line.drawn))
+                    }
                     NotificationFeedback(chat: chat, rule: rule, explains: true)
                 }
             }
