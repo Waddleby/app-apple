@@ -62,6 +62,21 @@ struct ServerChatCheck {
         // No server up to v0.1.0-beta.15 knows the name of a device. Refusing it must not use the code up.
         let paired = try await ChatAPI.pair(code: "WB1|\(address)|ABCDEFGHIJKLMNOPQRSTUVWXYZ", platform: "Mac", name: "Studio\nMac")
         precondition(paired.token == token)
+        // A proxy in front of the server gets its key with every request, and is never mistaken for the server.
+        let code = "WB1|\(address)|PROXYABCDEFGHIJKLMNOPQRSTU", access = try AccessHeader(name: " X-Access-Key", value: "proxy key\n")
+        do {
+            _ = try await ChatAPI.pair(code: code, platform: "Mac")
+            preconditionFailure("Paired without the proxy's key")
+        } catch { precondition(error as? ChatError == .blocked) }
+        let behind = try await ChatAPI.pair(code: code, platform: "Mac", access: access)
+        let socket = try behind.socketRequest("/v1/chat/socket", timeout: 5)
+        precondition(socket.value(forHTTPHeaderField: "X-Access-Key") == "proxy key")
+        for (name, value) in [("Authorization", "a"), ("X-Waddleby-Contract", "a"), ("X Key", "a"), ("X-Key", "a\r\nHost: b"), ("X-Key", " ")] {
+            precondition((try? AccessHeader(name: name, value: value)) == nil, "Accepted \(name)")
+        }
+        let earlier = #"{"id":"\#(UUID().uuidString)","origin":"https://pip.example","token":"\#(token)","chatId":"main"}"#
+        let restored = try JSONDecoder().decode(ChatAccount.self, from: Data(earlier.utf8))
+        precondition(restored.access == nil && restored.token == token)
         // Pairing again finds what was not sent. Another server never does.
         let account = ChatAccount(id: UUID(), origin: paired.origin, token: token, chatId: "main")
         defer { UserDefaults.standard.removeObject(forKey: "waddleby.connection.\(account.origin.absoluteString)|main") }
@@ -490,6 +505,15 @@ struct ServerChatCheck {
         RecentMessages.flush()
         let old = try open().saved
         precondition(old == nil && !exists(), "Messages from more than seven days ago came back")
+
+        // A proxy that refuses the device says nothing about it. With its key everything goes on.
+        _ = try await kept("talk")
+        let outside = try open("e")
+        await outside.refresh()
+        precondition(outside.readProblem == .blocked && exists(), "A proxy's sign-in page deleted the saved messages")
+        outside.api.access = try AccessHeader(name: "X-Access-Key", value: "proxy key")
+        await outside.refresh()
+        precondition(outside.readProblem == nil, "The proxy's key didn't go out")
 
         // Nothing is left after the owner removes the device, or after signing out, also from an answer on its way.
         _ = try await kept("talk")

@@ -6,6 +6,8 @@ struct ChatAccount: Codable {
     let origin: URL
     let token: String
     let chatId: String
+    /// Missing in connections from before it existed.
+    var access: AccessHeader?
 
     private static func connectionKey(origin: URL, chatID: String) -> String {
         "waddleby.connection.\(origin.absoluteString)|\(chatID)"
@@ -47,6 +49,12 @@ struct ChatAccount: Codable {
             item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         #endif
         guard SecItemAdd(item as CFDictionary, nil) == errSecSuccess else { throw ChatError.keychain }
+    }
+
+    /// Replaces what is saved for the same connection.
+    func update() throws {
+        let change = [kSecValueData as String: try JSONEncoder().encode(self)]
+        guard SecItemUpdate(Self.query as CFDictionary, change as CFDictionary) == errSecSuccess else { throw ChatError.keychain }
     }
 
     static func forget() throws {

@@ -114,6 +114,10 @@ struct ChatConnection: View {
         return Host.current().localizedName ?? "Mac"
         #endif
     }
+    @State private var header = ""
+    @State private var key = ""
+    @State private var showsAccess = false
+    @State private var saving = false
     @State private var connecting = false
     @State private var confirm = false
     @State private var problem: ChatError?
@@ -133,6 +137,14 @@ struct ChatConnection: View {
                     connectionError(error)
                     Button("Retry Connection") { Task { await chat.refresh() } }
                 }
+                accessFields(saved: chat.account.access) { access in
+                    saving = true
+                    Task {
+                        defer { saving = false }
+                        do { try await chat.use(access) } catch { problem = error as? ChatError ?? .keychain }
+                    }
+                }
+                .onAppear { if chat.readProblem == .blocked { showsAccess = true } }
                 Button("Disconnect…", role: .destructive) { confirm = true }.disabled(chat.sending || chat.savingMemory || chat.changingWork)
             } else if let error = model.restoreProblem {
                 connectionError(error)
@@ -202,6 +214,7 @@ struct ChatConnection: View {
                 }
                 TextField("Device name", text: $deviceName, prompt: Text(platform))
                     .disabled(connecting)
+                accessFields().disabled(connecting)
                 Button { connecting = true } label: {
                     HStack {
                         if connecting { ProgressView().controlSize(.small).accessibilityHidden(true) }
@@ -232,10 +245,12 @@ struct ChatConnection: View {
             defer { connecting = false }
             problem = nil
             do {
-                model.server = try await ServerChat.connect(code: setupCode, platform: platform, name: deviceName)
-                setupCode = ""
+                let access = header.isEmpty && key.isEmpty ? nil : try AccessHeader(name: header, value: key)
+                model.server = try await ServerChat.connect(code: setupCode, platform: platform, name: deviceName, access: access)
+                (setupCode, header, key, showsAccess) = ("", "", "", false)
             } catch {
                 if !Task.isCancelled { problem = error as? ChatError ?? .unavailable }
+                if problem == .blocked || problem == .accessHeader { showsAccess = true }
             }
         }
         .confirmationDialog(
@@ -252,6 +267,45 @@ struct ChatConnection: View {
         } message: {
             Text("You’ll need a new code to reconnect. Drafts stay on this device.")
         }
+    }
+
+    /// The key for a proxy in front of the server. The saved one is never shown, only its name.
+    private func accessFields(saved: AccessHeader? = nil, save: ((AccessHeader?) -> Void)? = nil) -> some View {
+        DisclosureGroup(isExpanded: $showsAccess) {
+            Text("Only if a proxy in front of your server, such as NetBird, asks apps for a key.")
+                .font(.callout).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            TextField("Header name", text: $header, prompt: Text(verbatim: "X-Access-Key"))
+                .autocorrectionDisabled()
+                #if os(iOS)
+                .textInputAutocapitalization(.never)
+                #endif
+            SecureField("Header value", text: $key, prompt: Text("Paste the key"))
+            if let save {
+                HStack {
+                    Button("Save") {
+                        problem = nil
+                        do {
+                            save(try AccessHeader(name: header, value: key))
+                            key = ""
+                        } catch { problem = error as? ChatError }
+                    }
+                    .disabled(header.isEmpty || key.isEmpty)
+                    if saved != nil {
+                        Button("Remove", role: .destructive) {
+                            problem = nil
+                            save(nil)
+                            (header, key) = ("", "")
+                        }
+                    }
+                }
+                .buttonStyle(.bordered)
+                .disabled(saving)
+            }
+        } label: {
+            LabeledContent("Access header") { Text(verbatim: saved?.name ?? "") }
+        }
+        .onAppear { if header.isEmpty { header = saved?.name ?? "" } }
     }
 
     private func forget() {

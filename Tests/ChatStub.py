@@ -168,8 +168,12 @@ class Chat(BaseHTTPRequestHandler):
             return self.end_headers()
         if self.headers["Authorization"] == "Bearer " + "d" * 64:
             return self.tagged()
+        if self.headers["Authorization"] == "Bearer " + "e" * 64 and self.headers["X-Access-Key"] != "proxy key":
+            return self.send_error(401)  # A page of a proxy, not our server's answer.
+        if self.headers["Authorization"] == "Bearer " + "e" * 64:
+            return self.tagged()
         if self.headers["Authorization"] != "Bearer " + "a" * 64:
-            return self.send_error(401)
+            return self.refuse(401, "unauthorized")
         if self.path == "/v1/chat?limit=50&workspace=1":
             assert self.server.websocket_attempted
             self.page([row(2, "stored")], more=True)
@@ -223,6 +227,8 @@ class Chat(BaseHTTPRequestHandler):
     def pair(self, request):
         """Accepts exactly what the oldest supported server does. A refused request keeps the code valid."""
         assert self.headers["Authorization"] is None and request.get("name", "StudioMac") == "StudioMac"
+        if request.get("code", "").startswith("PROXY") and self.headers["X-Access-Key"] != "proxy key":
+            return self.send_error(401)
         contract = json.loads(Path(__file__).with_name("PairDevice.json").read_text())["request"]
         known = contract["properties"]
         if not set(contract["required"]) <= set(request) <= set(known) or any(

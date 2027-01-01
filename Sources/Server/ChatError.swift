@@ -8,6 +8,8 @@ enum ChatError: String, LocalizedError {
     case expiredCode = "This code expired. Create a new one in web settings."
     case loopback = "This code points to this device. Create one with the server’s HTTPS address."
     case unauthorized = "This device lost access. Disconnect and pair it again."
+    case blocked = "A proxy in front of your server refused this device. Check the access header."
+    case accessHeader = "Use letters, digits and hyphens for the header name, such as X-Access-Key. Authorization is taken."
     case conflict = "The server already has another message with this ID."
     case changed = "The connection changed. Check your message before you send it again."
     case rejected = "The server rejected the message."
