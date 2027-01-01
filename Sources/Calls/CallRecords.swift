@@ -222,18 +222,14 @@ struct LocalCallCard: View {
                     let related = Set(replies.map(\.id) + details.requests)
                     let tasks = chat.workspace?.tasks.filter { $0.originMessage.map(related.contains) == true } ?? []
                     let choices = chat.workspace?.projectDecisions?.filter { related.contains($0.messageId) } ?? []
-                    let checks = chat.workspace?.investigations?.filter { related.contains($0.messageId) } ?? []
                     if !choices.isEmpty {
                         Section("Decisions") {
                             ForEach(choices) { choice in Label(choice.label, systemImage: "checkmark.circle") }
                         }
                     }
-                    if !tasks.isEmpty || !checks.isEmpty {
+                    if !tasks.isEmpty {
                         Section("Follow-up") {
                             ForEach(tasks) { task in Label(task.title, systemImage: task.closed ? "checkmark.circle.fill" : "circle") }
-                            ForEach(checks, id: \.messageId) { review in
-                                Label("Private reviews · \(review.finished) of \(review.total)", systemImage: "person.2")
-                            }
                         }
                     }
                     if !details.requests.isEmpty {

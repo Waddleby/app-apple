@@ -394,11 +394,6 @@ struct ServerMemory: View {
                 ForEach(notes) { note in
                     noteRow(note, version: memory.version)
                 }
-                if selected == nil {
-                    Text("Start a message with /private to leave memory out.")
-                        .font(.subheadline).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true).padding(.vertical, 10)
-                }
             } else if selected != nil {
                 ProgressView("Loading topic memory…")
             } else if chat.readProblem == nil {

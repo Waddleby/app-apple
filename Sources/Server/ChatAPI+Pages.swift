@@ -1,13 +1,6 @@
 import Foundation
 
 extension ChatAPI {
-    func reviewParts(_ id: String) async throws -> [PrivateReview] {
-        guard UUID(uuidString: id) != nil else { throw ChatError.response }
-        let page = try await read("investigation.get", ["id": id], at: "v1/chat/investigations/" + id)
-        guard let parts = page.reviewParts else { throw ChatError.changed }
-        return parts
-    }
-
     func trace(_ message: ServerMessage) async throws -> MessageTrace {
         guard UUID(uuidString: message.id) != nil else { throw ChatError.response }
         let page = try await read("trace.get", ["id": message.id], at: "v1/chat/trace/" + message.id)

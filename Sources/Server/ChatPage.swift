@@ -23,7 +23,6 @@ struct ChatPage: Decodable {
         var movedAt: Date?
     }
     var replyChanges: [ReplyChange]?
-    var reviewParts: [PrivateReview]?
     var trace: MessageTrace?
     var evidence: ReplyEvidence?
     var part: FilePart?

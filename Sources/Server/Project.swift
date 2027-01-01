@@ -112,25 +112,6 @@ struct ProjectChoice: Decodable, Identifiable {
     let canUndo: Bool
 }
 
-struct Investigation: Decodable {
-    var rev, running: Int?
-    var summary: MessageAnchor?
-    var topicId: String?
-    let messageId, state: String
-    let total, finished, missing: Int
-    let returnAt: Date
-}
-
-struct PrivateReview: Decodable, Identifiable {
-    var retryable: Bool?
-    var prioritized: Bool?
-    let id, name, state: String
-    let rev: Int
-    let editable: Bool
-    var finding: String?
-    var sources: [String]?
-}
-
 struct Opportunity: Decodable, Identifiable {
     var impact: ProjectImpact?
     var alternatives: [String]?
