@@ -30,7 +30,7 @@ In a chat, each task is one card that changes in place. What waits for you has i
 
 On Mac, right-click a message to copy it. Enable **Show Debug in message menus** in **Settings → General** to inspect its trace. Expand any step for input and output details. Choose **All steps** to include stage changes. Each model round shows reported tokens and an estimated text API cost when available. The estimate says nothing about subscription billing. Tool calls show the operation, safe arguments and result details, but no credentials or raw documents. Memory text you edited or forgot disappears on refresh.
 
-On iPhone and iPad, touch and hold a message to reply. Use **Answer in Message Field** on a question, or **Correct Answer** after responding. Review proposed changes under **Topic details** in the topic. Tap private review progress for individual findings and choose **Review details** to direct the work.
+On iPhone and iPad, touch and hold a message to reply. Use **Answer in Message Field** on a question, or **Correct Answer** after responding. Review proposed changes under **Topic details** in the topic.
 
 Open Project Context and choose **Area → New Area…** to create a shared area. Customize its delivery timing in Notifications. **Settings → Linked** gives an account an area. For GitHub, choose **Repositories…** there to give a repository or everything from an owner a different one. You can keep talking in a topic while a standalone public search runs. To stop the search, cancel it from its detail view.
 
@@ -186,11 +186,11 @@ The app restores the saved connection on launch. A network interruption leaves t
 
 Use **Settings → Server → Disconnect** to remove this device key and return to pairing. Reconnecting to the same server origin and Main Chat restores local drafts and any unresolved send. Connecting to another server or a reset database starts with separate local state. The app leaves earlier local conversations and transcripts on disk and never imports them into a server chat.
 
-## Memory and private checks
+## Memory and background checks
 
-On first use, choose what the assistant is for and, if you like, describe how to work together. This text appears in Main Chat. Open the memory count to see each destination. In **Memory → Operating Manual**, edit the global assistant role or adjust voice, personal background, core memory and working conventions for Global or a topic. The pencil lets you confirm, edit or forget suggestions. In a message trace, expand Run details to see the profile revisions supplied to that attempt. A private message skips this context.
+On first use, choose what the assistant is for and, if you like, describe how to work together. This text appears in Main Chat. Open the memory count to see each destination. In **Memory → Operating Manual**, edit the global assistant role or adjust voice, personal background, core memory and working conventions for Global or a topic. The pencil lets you confirm, edit or forget suggestions. In a message trace, expand Run details to see the profile revisions supplied to that attempt.
 
-Open **Memory** from Pip’s profile to switch between Global and a topic. Notes saved from a topic stay in that topic’s memory. Confirm, edit or forget inferred preferences with the pencil. A message starting with `/private` still appears in Chat but uses no earlier conversation or memory tools. Check **Activity → Background** for private investigations, meeting preparation and memory review. An eligible meeting appears in **For You** with a Join button when Google supplies a valid, current Meet link.
+Open **Memory** from Pip’s profile to switch between Global and a topic. Notes saved from a topic stay in that topic’s memory. Confirm, edit or forget inferred preferences with the pencil. Check **Activity → Background** for meeting preparation and memory review. An eligible meeting appears in **For You** with a Join button when Google supplies a valid, current Meet link.
 
 Open **Activity → How updates were checked**. Compare quick checks with deeper investigations, reported tokens and typical duration. Current booking comparisons cover pairs with a shared reference. Review the ones that disagree. The activity log doesn’t copy the source text.
 

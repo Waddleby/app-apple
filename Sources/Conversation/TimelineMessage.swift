@@ -205,11 +205,6 @@ struct TimelineMessage: View {
         if brief == nil, chat.workspace?.highlights?.first(where: { $0.kind == "morning" })?.id == row.id {
             DayPlanButton(chat: chat, plan: nil).padding(.top, 6)
         }
-        if let group = chat.workspace?.investigations?.first(where: { $0.messageId == row.id }) {
-            InvestigationProgress(chat: chat, group: group)
-                .padding(.leading, 12).padding(.top, 6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
         ReplyOutcomes(chat: chat, row: row, report: report, brief: brief, delivered: transcript.delivered)
     }
 

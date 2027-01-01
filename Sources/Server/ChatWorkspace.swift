@@ -30,7 +30,6 @@ struct ChatWorkspace: Decodable {
         snoozes?.contains { $0.kind == kind && $0.target == target && $0.until > .now } == true
     }
 
-    var investigations: [Investigation]?
     var hiddenTips: [String]?
     var personalSkills: [PersonalSkill]?
     var researchRatings: [ResearchRating]?

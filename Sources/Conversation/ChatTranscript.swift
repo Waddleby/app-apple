@@ -76,7 +76,6 @@ private extension ServerMessage {
             && scheduleLinks?.isEmpty != false && hasSources != true && file == nil
             && records?.isEmpty != false && briefLinks?.isEmpty != false
             && forwardedFrom == nil && fromMainChat != true
-            && workspace?.investigations?.contains { $0.messageId == id } != true
             && workspace?.shortlists?.contains { $0.messageId == id } != true
             && workspace?.scenarios?.contains { $0.messageId == id } != true
     }
