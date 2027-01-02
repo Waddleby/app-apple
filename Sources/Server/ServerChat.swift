@@ -3,7 +3,7 @@ import Observation
 
 /// Whatever changes the state is in this file, so that the state can stay private. The extensions in other files only read it.
 @Observable final class ServerChat {
-    let account: ChatAccount
+    private(set) var account: ChatAccount
     let api: ChatAPI
     private let outbox: ChatOutbox
 
@@ -139,17 +139,17 @@ import Observation
             RecentMessages.wipe()
             return nil
         }
-        let api = try ChatAPI(address: account.origin.absoluteString, token: account.token)
+        let api = try ChatAPI(address: account.origin.absoluteString, token: account.token, access: account.access)
         return try ServerChat(account: account, api: api, outbox: ChatOutbox(account.id), recent: RecentMessages(account))
     }
 
-    static func connect(code: String, platform: String, name: String) async throws -> ServerChat {
-        let api = try await ChatAPI.pair(code: code, platform: platform, name: name)
+    static func connect(code: String, platform: String, name: String, access: AccessHeader? = nil) async throws -> ServerChat {
+        let api = try await ChatAPI.pair(code: code, platform: platform, name: name, access: access)
         defer { api.disconnect() }
         let (chatId, first) = try await api.firstPage()
         try Task.checkCancellation()
         let id = ChatAccount.connectionID(origin: api.origin, chatID: chatId)
-        let account = ChatAccount(id: id, origin: api.origin, token: api.token, chatId: chatId)
+        let account = ChatAccount(id: id, origin: api.origin, token: api.token, chatId: chatId, access: access)
         RecentMessages.wipe()
         let chat = try ServerChat(account: account, api: api, outbox: ChatOutbox(account.id), first: first, recent: RecentMessages(account))
         try account.save()
@@ -157,6 +157,17 @@ import Observation
         // Only a connection that lasts keeps anything.
         chat.remember()
         return chat
+    }
+
+    /// Connects again with another key for the proxy, or without one.
+    func use(_ access: AccessHeader?) async throws {
+        var changed = account
+        changed.access = access
+        try changed.update()
+        account = changed
+        api.access = access
+        api.disconnect()
+        await refresh()
     }
 
     /// Main Chat has the ID of the whole chat.

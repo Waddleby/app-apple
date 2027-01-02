@@ -4,6 +4,8 @@ import Foundation
 final class ChatAPI {
     let origin: URL
     let token: String
+    /// For a proxy in front of the server.
+    var access: AccessHeader?
     /// The chat that every page has to be from. A connection that is being paired doesn't know it yet.
     var chatId = ""
 
@@ -39,6 +41,7 @@ final class ChatAPI {
         var request = original
         request.setValue("v1", forHTTPHeaderField: "X-Waddleby-Contract")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let access { request.setValue(access.value, forHTTPHeaderField: access.name) }
         return request
     }
 
@@ -47,7 +50,18 @@ final class ChatAPI {
         guard request.url?.absoluteString.hasPrefix(origin.absoluteString + "/") == true else { throw ChatError.address }
         let (data, response) = try await session.data(for: authenticated(request), delegate: RefuseRedirects())
         guard let http = response as? HTTPURLResponse else { throw ChatError.response }
+        if Self.blocked(http, data) { throw ChatError.blocked }
         return (data, http.statusCode)
+    }
+
+    /// Whether a proxy answered instead of the server: with its own sign-in page, or by sending us to one. Our server
+    /// explains a 401 in JSON or sends nothing. Only its answer means that this device was removed.
+    private static func blocked(_ http: HTTPURLResponse, _ data: Data) -> Bool {
+        switch http.statusCode {
+        case 401: !data.isEmpty && (try? JSONDecoder().decode([String: String].self, from: data))?["error"] == nil
+        case 300...399: http.value(forHTTPHeaderField: "Location").flatMap { URL(string: $0)?.host() }.map { $0 != http.url?.host() } ?? false
+        default: false
+        }
     }
 
     /// The same for a socket, whose session refuses redirects as well.
@@ -89,7 +103,7 @@ final class ChatAPI {
         return (url, String(parts[2]))
     }
 
-    static func pair(code: String, platform: String, name: String = "") async throws -> ChatAPI {
+    static func pair(code: String, platform: String, name: String = "", access: AccessHeader? = nil) async throws -> ChatAPI {
         let (url, secret) = try setupDestination(code)
         var body = ["code": secret, "platform": platform]
         // The server accepts one line of up to 64 characters.
@@ -99,6 +113,7 @@ final class ChatAPI {
         func send() async throws -> (Data, HTTPURLResponse) {
             var request = try Self.jsonPost(url.appending(path: "v1/pair"), body: body)
             request.setValue("v1", forHTTPHeaderField: "X-Waddleby-Contract")
+            if let access { request.setValue(access.value, forHTTPHeaderField: access.name) }
             let (data, response) = try await transport.data(for: request, delegate: RefuseRedirects())
             guard let http = response as? HTTPURLResponse else { throw ChatError.response }
             return (data, http)
@@ -106,14 +121,15 @@ final class ChatAPI {
         var (data, http) = try await send()
         // A server that doesn't know device names, such as v0.1.0-beta.15, refuses the field but keeps the code valid.
         if http.statusCode == 400, body.removeValue(forKey: "name") != nil { (data, http) = try await send() }
+        if blocked(http, data) { throw ChatError.blocked }
         if http.statusCode == 401 { throw ChatError.expiredCode }
         struct Device: Decodable { let token: String }
         guard http.statusCode == 200, let device = try? JSONDecoder().decode(Device.self, from: data)
         else { throw ChatError.response }
-        return try ChatAPI(address: url.absoluteString, token: device.token)
+        return try ChatAPI(address: url.absoluteString, token: device.token, access: access)
     }
 
-    init(address: String, token: String) throws {
+    init(address: String, token: String, access: AccessHeader? = nil) throws {
         let origin = try Self.checkedOrigin(address)
         let token = token.trimmingCharacters(in: .whitespacesAndNewlines)
         guard token.utf8.count == 64, token.allSatisfy({ $0.isASCII && $0.isHexDigit }) else {
@@ -121,6 +137,7 @@ final class ChatAPI {
         }
         self.origin = origin
         self.token = token
+        self.access = access
     }
 
     /// Says whether this app is in front.

@@ -74,7 +74,7 @@ This starts a small server with a made-up workspace on your Mac. Paste the line 
 1. [Install Waddleby](https://waddleby.app/docs/) and finish the setup on your server's web page.
 2. Give the server an HTTPS address that your devices can reach. The backend describes this in [HTTPS with Caddy](https://github.com/Waddleby/backend/blob/main/deploy/web.md#https-with-caddy). If you use Caddy's private certificate authority, install its root certificate on each device and trust it there.
 3. In the web page, open **Settings → Devices → Pair device** and create a code. It works once and for five minutes.
-4. In the app, scan the QR code or paste the text. Check that the address is your server, then connect.
+4. In the app, scan the QR code or paste the text. Check that the address is your server, then connect. If a proxy in front of your server asks for a key, enter it under [Access header](docs/guide.md#a-proxy-in-front-of-your-server).
 
 Each device gets its own key, which stays in its Keychain. To disconnect a device, use **Settings → Server → Disconnect** in the app or **Settings → Devices** on the web page.
 

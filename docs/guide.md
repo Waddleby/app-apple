@@ -184,6 +184,12 @@ A GitHub or Notion update can show the Linear issue it belongs to.
 
 The app restores the saved connection on launch. A network interruption leaves the workspace open and retries automatically. Drafts stay on this device, separately for Main Chat and each topic. An unconfirmed send keeps its original ID and destination. Use **Retry** or **Discard** after checking its status.
 
+### A proxy in front of your server
+
+Some proxies ask every visitor to sign in, which an app can't do. If yours also accepts a key in a request header, such as NetBird's reverse proxy, open **Access header** while pairing or in **Settings → Server**. Enter the name of the header, such as `X-Access-Key`, and the key. The app sends it only to your server and keeps it in your Keychain. `Authorization` can't be used, because the app needs it for its own key.
+
+If the proxy refuses the device, the app says so and keeps your messages and the connection. Links that open in a browser, such as those to web settings, still show the proxy's sign-in page.
+
 Use **Settings → Server → Disconnect** to remove this device key and return to pairing. Reconnecting to the same server origin and Main Chat restores local drafts and any unresolved send. Connecting to another server or a reset database starts with separate local state. The app leaves earlier local conversations and transcripts on disk and never imports them into a server chat.
 
 ## Memory and background checks
